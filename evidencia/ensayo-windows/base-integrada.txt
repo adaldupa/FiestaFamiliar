@@ -1,0 +1,334 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> noche-de-retos@3.4.0-turnos-postensayo test
+> node tests/core.test.js && node tests/teams.test.js && node tests/contest.test.js && node tests/navigation.test.js && node tests/library.test.js && node tests/rounds.test.js && node tests/integration.test.js && node tests/full.test.js && node tests/closure.test.js && node tests/manual-adjustments.test.js && node tests/reward-config.test.js && node tests/postensayo.test.js && node tests/mechanics-audit.test.js && node tests/offline-recovery.test.js && python3 -m unittest discover -s tests -p 'test_*.py'
+
+✔ 1000 sorteos: 17 personas únicas, tamaños exactos y quinto equipo variable (43.84488ms)
+✔ rechaza registro incompleto o nombres ambiguos (0.769304ms)
+✔ los doce retos salen sin repetir y no se sobrescribe un activo (2.44996ms)
+✔ los omitidos no se sortean; pueden recuperarse (0.764873ms)
+✔ representante no puede repetir si otro ha tenido menos oportunidades, salvo adaptación (0.503667ms)
+✔ no se puntúa ni revela un reto sin representantes (0.739603ms)
+✔ puntos con límites configurables; deshacer restaura puntos, participaciones y ronda (0.851191ms)
+✔ reglas especiales requieren aprobación y pueden permitir negativos (1.064055ms)
+✔ cronómetro pausa sin perder tiempo, continúa y vence después de una recarga (0.562351ms)
+✔ persistencia completa, incluidos catálogo editado e historial deshacible (2.555368ms)
+✔ privacidad: pistas canario, notas, bombos y preparación no atraviesan la proyección pública (1.371195ms)
+✔ todas las frases y respuestas del catálogo se excluyen aun con el reto revelado (0.583509ms)
+✔ la entrada pública y sus dependencias solo contienen presentación, nunca dominio privado (12.938239ms)
+✔ fichas completas y materiales sumados conservadoramente (10.375831ms)
+✔ importación rechaza datos rotos, equipos duplicados, relojes inválidos e historial corrupto (2.079097ms)
+✔ no se publica el conteo real como material del reto de estimación (2.146701ms)
+✔ bombos extremos y de un solo integrante respetan equilibrio y capacidades (25.627747ms)
+✔ un fallo de almacenamiento público no deja la sesión privada adelantada (0.866288ms)
+✔ empates de clasificación configurables sin adjudicar puntos extra (0.33497ms)
+✔ la ruleta termina en la casilla elegida para cualquier reto, también con catálogos editados (3.366478ms)
+✔ antes de confirmar representantes no se publica la selección ni la ruleta (0.354721ms)
+✔ tres rondas completas: selección distinta, reloj, representantes, puntos, privacidad y recarga (5.421432ms)
+✔ migración conserva sesión v1, historial antiguo y catálogo personalizado (1.75651ms)
+✔ recargar durante un giro conserva selección, orientación y momento de finalización (0.866583ms)
+✔ apertura y reducción de movimiento no modifican equipos ni puntos (0.442634ms)
+✔ el render público muestra fichas completas y excluye secretos en ambas páginas y fases (3.969408ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 135.126666
+✔ 17 personas, k=2: cupos exactos, unicidad y balance en 60 semillas (214.18474ms)
+✔ 17 personas, k=3: cupos exactos, unicidad y balance en 60 semillas (233.648901ms)
+✔ 17 personas, k=4: cupos exactos, unicidad y balance en 60 semillas (325.717937ms)
+✔ N variable, divisible y no divisible, k=2/3/4; sin omisiones ni duplicados (98.363026ms)
+✔ misma semilla y datos: resultado idéntico incluso con otro orden de entrada (11.586001ms)
+✔ resorteos cambian y respetan cupos; semilla candidata registrada (78.106391ms)
+✔ bombos cuantiles, edades empatadas y edades extremas (38.18994ms)
+✔ sin equipo seleccionado, pocos participantes o edad inválida: no sortea (2.174224ms)
+✔ homónimos permitidos y advertidos, IDs duplicados rechazados (0.822465ms)
+✔ editar edad invalida sorteo, recalcula bombos y obliga nuevo sorteo (21.495871ms)
+✔ confirmación bloquea sorteo y cambios; desbloqueo registrado (8.051314ms)
+✔ intercambio mantiene cupos y registra antes/después con métricas nuevas (8.953087ms)
+✔ persistencia y export/import recuperan confirmación, identidades y auditoría (11.635987ms)
+✔ migración conserva catálogo/resultados originales sin escribir la clave v1 (0.744912ms)
+✔ fallo al guardar resumen público revierte ambos archivos (0.737014ms)
+✔ importación rechaza IDs repetidos, omisiones, cupos rotos y confirmación falsa (17.785143ms)
+✔ privacidad por lista blanca: ni edades, ni pistas, ni métricas/auditoría en público (11.269493ms)
+✔ renderer escapa nombres y pagina sin perder concursantes (7.377748ms)
+✔ la TV importa solo renderer público y sonido; nunca lee sesión privada (33.842876ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1133.20617
+✔ recupera equipos 4/4/4/5 e identidades sin alterar fase 1 (9.254902ms)
+✔ la propuesta requiere aceptación; duración y puntos son configurables (1.032576ms)
+✔ transiciones inválidas no asignan puntos ni inician reloj (0.851815ms)
+✔ una ronda completa: turnos, revisión, confirmación única y recarga (7.56148ms)
+✔ reloj con referencia absoluta pausa/reanuda y vence tras recargar (1.34436ms)
+✔ el reinicio de reloj está restringido a preparación o pausa (1.128117ms)
+✔ revisar y cancelar no modifica el marcador (2.93165ms)
+✔ corrección conserva movimientos anulados, vínculos y participación real (7.275888ms)
+✔ deshacer exige motivo y no borra historial; reconfirmar no duplica (3.591744ms)
+✔ antes de revelar: no se publica juego ni candidatos; sustitución motivada (2.000036ms)
+✔ representantes pertenecen a su equipo; cambios manuales necesitan motivo (1.74596ms)
+✔ prioriza a quienes menos jugaron y exige autorización de repetición (3.92887ms)
+✔ omitidos no regresan solos; restaurarlos conserva el registro (1.019133ms)
+✔ motor multijuego: tres rondas diferentes con semilla y ruleta coherente (11.297803ms)
+✔ diferentes semillas seleccionan todos los juegos en el motor (12.162044ms)
+✔ reglas copiadas aíslan eventos; el historial previo no cambia (3.131372ms)
+✔ no se pueden cambiar equipos mientras el evento esté abierto (1.109742ms)
+✔ importación rechaza referencias rotas, puntos adulterados y duplicados (6.881513ms)
+✔ puntos fuera de límites y excepciones sin aprobación se rechazan (0.644435ms)
+✔ privacidad en todas las fases y segunda lista blanca del navegador (4.838236ms)
+✔ persistencia completa conserva borrador y sesión v1 intacta (2.750104ms)
+✔ relojes de dispositivos con distinto desfase comparten el plazo del servidor (0.170251ms)
+✔ el service worker público no precarga recursos privados (0.550889ms)
+✔ misma semilla reproduce selección, geometría, representantes y tarjetas (0.487648ms)
+✔ corrección de turno y voluntariedad se reflejan sin penalizaciones (2.511259ms)
+✔ tarjeta escrita por el conductor es privada, recuperable y se bloquea al correr (1.268106ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 101.3733
+✔ navegación local: seis secciones, una selección y tres pasos internos (2.845446ms)
+✔ rutas desconocidas, datos corruptos y almacenamiento bloqueado no impiden navegar (0.912603ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12.612019
+✔ catálogo acordado: doce IDs estables, tiempos pendientes sin inventar y sin bancos ficticios (6.226812ms)
+✔ crear y editar genera revisiones inmutables con identidad y fechas conservadas (4.843801ms)
+✔ ediciones obsoletas y cambios inválidos fallan sin modificar datos (1.856749ms)
+✔ duplicar genera ID nuevo, sin convertir la copia en juego permanente (5.528275ms)
+✔ archivar conserva resultados, versiones y eventos; restaurar crea otra revisión (2.654979ms)
+✔ Roba y Gana no se archiva ni pierde protección al editar/importar (9.506144ms)
+✔ se configuran seis sistemas y se validan límites, excepción, posiciones y objetivo (0.557246ms)
+✔ vista previa detecta IDs existentes; importación exige consentimiento sin mutación parcial (10.367252ms)
+✔ exportar e importar recupera biblioteca, colecciones, revisiones y secretos privados (3.610006ms)
+✔ importación rechaza versiones, IDs y referencias inconsistentes antes de escribir (5.202926ms)
+✔ colecciones congelan revisiones y no cambian cuando se edita una ficha (0.976366ms)
+✔ importación conserva colecciones preexistentes con IDs en conflicto (1.009734ms)
+✔ búsqueda y filtros combinan categoría, estado y texto (1.878989ms)
+✔ actor actualiza reglas futuras sin cambiar el evento y permite elegir revisión compatible (4.182174ms)
+✔ crear evento con subset excluye otros juegos de la ruleta y congela reglas (1.462364ms)
+✔ sesión de fase 1 y sesión de 2A se recuperan; biblioteca nueva sobrevive persistencia (6.437188ms)
+✔ un respaldo no puede activar motores futuros mediante las reglas de un evento (1.00353ms)
+✔ cargar dos veces el catálogo no duplica fichas ni revisiones ya importadas (7.316336ms)
+✔ plantillas públicas no contienen instrucciones, tarjetas ni objetivos privados (0.704766ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.980999
+✔ siete estados explícitos sin ejecutar un motor pendiente (28.841921ms)
+✔ todos los juegos activos del evento participan realmente en el sorteo sembrado (542.199311ms)
+✔ no se sortean fichas desactivadas o archivadas posteriormente (41.099343ms)
+✔ no se duplica la ronda ni cambia la selección durante el giro o tras recarga (11.848109ms)
+✔ Roba y Gana se incluye aunque no se seleccione y sigue disponible tras un cierre (7.055176ms)
+✔ Roba y Gana inactivo en un respaldo antiguo no se pierde ni se vuelve inelegible (4.088354ms)
+✔ cierre incompleto exige confirmación, motivo y referencia a la ronda vigente (9.955024ms)
+✔ los cuatro motores futuros solo tienen contrato: no aceptan resultados ni cronómetro (83.404583ms)
+✔ ronda operativa completa recorre validación y finalización con una sola asignación (5.107534ms)
+✔ repetible se puede volver a sortear; un juego ordinario completado se excluye (3.029054ms)
+✔ una configuración nueva no reescribe rondas anteriores ni su versión exacta (2.351654ms)
+✔ guardar y recuperar conserva biblioteca, equipos y ronda pendiente sin fabricar resultados (44.248014ms)
+✔ DTO y renderer públicos excluyen tarjetas, respuestas, objetivo privado y herramientas (10.473345ms)
+✔ clasificación pública es independiente de la etapa y no modifica resultados (4.925448ms)
+✔ sesión antigua continúa sin perder ni reiniciar el reloj (1.810432ms)
+✔ respaldo adulterado no puede asignar puntos o tiempo a un motor pendiente (14.347647ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 843.76525
+✔ integración desde participantes nuevos: 2 equipos, recargas, turnos, marcador y otra reunión (141.679577ms)
+✔ integración desde participantes nuevos: 3 equipos, recargas, turnos, marcador y otra reunión (84.924588ms)
+✔ integración desde participantes nuevos: 4 equipos, recargas, turnos, marcador y otra reunión (98.627609ms)
+✔ no importa si no puede conservar la sesión actual (4.828596ms)
+✔ cierra el evento después de cerrar una ronda sin resultados (5.706397ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 362.383858
+✔ juego completo: La galleta viajera (359.242023ms)
+✔ juego completo: Picasso a oscuras (733.603538ms)
+✔ juego completo: Roba y Gana (478.944712ms)
+✔ juego completo: Tararea si puedes (189.790492ms)
+✔ juego completo: La torre traicionera (112.729701ms)
+✔ juego completo: ¡Hazme el sonido! (253.988339ms)
+✔ juego completo: Rebote imposible (195.734557ms)
+✔ juego completo: Manos de mantequilla (214.501033ms)
+✔ juego completo: El actor dramático (300.935362ms)
+✔ juego completo: Palabras prohibidas (541.941878ms)
+✔ juego completo: ¡Yo soy el objeto! (922.179877ms)
+✔ juego completo: ¿Cuántos hay? (328.395109ms)
+✔ evento integral con 2 equipos y los doce minijuegos (3048.107503ms)
+✔ evento integral con 3 equipos y los doce minijuegos (2548.755116ms)
+✔ evento integral con 4 equipos y los doce minijuegos (2004.511256ms)
+✔ bancos definitivos: tamaño, unicidad, estructura y contenido privado (0.934011ms)
+✔ pausas excluyen el tiempo detenido y empates saltan rango; no terminar da cero (103.700347ms)
+✔ infracción anula una tarjeta, no otros aciertos; pases, caducidad y agotamiento (59.505776ms)
+✔ banco agotado no inventa tarjetas ni repite; canciones cambian solo antes de iniciar (122.112532ms)
+✔ cercanía mantiene el objetivo privado y empates por diferencia absoluta (74.261335ms)
+✔ Roba y Gana revela seis juntas, limita robos al saldo, espera retos y confirma una vez (66.508577ms)
+✔ recarga no mezcla premios ni cambia cartas; importaciones adulteradas se rechazan (144.115513ms)
+✔ conteo clasifica empates, cero aciertos sin puntos e infracción posterior recalcula (55.512111ms)
+✔ robos y retos se pueden corregir con anulación auditable de la confirmación (70.969985ms)
+✔ no se revelan premios antes de todas las elecciones y no se duplican tarjetas entre apariciones (118.202071ms)
+✔ no completar conserva cero y no se aceptan representantes duplicados (160.611855ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13243.504471
+✔ recuperación: tiempos fraccionarios del reloj LAN se guardan como milisegundos enteros (108.141161ms)
+✔ recuperación: puntos editados requieren revisión, se aplican y sobreviven recarga (198.959962ms)
+✔ representantes antes de revelar, selección de Duelo y parejas distintas de Rebote (142.837239ms)
+✔ Duelo: 10 puntos independientes, pregunta usada, sin duplicar ni sustituir al clasificado (80.686139ms)
+✔ repetición automática configurable y anunciada antes del giro, sin reemplazar un resultado (135.018512ms)
+✔ Roba: clasificación anterior a revelación, líder roba al segundo y premios no alteran víctimas (306.127828ms)
+✔ Roba se repite, admite retos fallados y robos sin fondos, sin saldos negativos (192.680558ms)
+✔ premiación con empate, avance único, corrección retirada y cierre formal (120.82433ms)
+✔ fiesta integral: 2 equipos, Duelo, doce minijuegos y premiación (3398.911248ms)
+✔ fiesta integral: 3 equipos, Duelo, doce minijuegos y premiación (3734.933903ms)
+✔ fiesta integral: 4 equipos, Duelo, doce minijuegos y premiación (3623.329858ms)
+✔ las excepciones de ficha prevalecen sobre la opción global de representantes (55.31559ms)
+✔ Duelo agotado conserva todas las preguntas y parámetros inválidos no cambian reglas (50.276498ms)
+✔ un robo no puede financiarse con el premio que aún no existía al revelar (109.625266ms)
+✔ clasificación por Duelo prevalece sobre la sugerencia de menor participación (223.799073ms)
+✔ la tabla de puntos de Biblioteca se utiliza al clasificar (58.78334ms)
+✔ Duelo conserva 48 preguntas sin personajes de la franquicia excluida (1.094123ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12569.503981
+✔ corrección humana: segundos y mm:ss conservan milisegundos exactos y validaciones (1.84572ms)
+✔ Palabras prohibidas: tarjeta en TV, tres prohibidas, aciertos/pases/infracción y recarga (169.782016ms)
+✔ Hazme el sonido: solo tarjeta activa pública, con representante de espaldas (94.227611ms)
+✔ actor: sus tarjetas siguen privadas incluso si llega un campo público adulterado (57.426911ms)
+✔ tararea: sus tarjetas siguen privadas incluso si llega un campo público adulterado (81.623183ms)
+✔ picasso-oscuras: sus tarjetas siguen privadas incluso si llega un campo público adulterado (219.202917ms)
+✔ yo-soy-objeto: sus tarjetas siguen privadas incluso si llega un campo público adulterado (260.625281ms)
+✔ Actor: cuatro finalizaciones juntas, reloj común y corrección de tiempos en segundos (52.069852ms)
+✔ TV: lista desaparece al detenerse; instrucciones breves; nombres no relevantes ocultos (37.303127ms)
+✔ animación compara valores confirmados sin mutar puntos o posiciones (87.452899ms)
+✔ actualizar las dos fichas públicas conserva revisiones y eventos anteriores (58.64105ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1129.960128
+✔ predeterminados conservados y seis identidades estables por aparición (152.310294ms)
+✔ configuración auditable solo para futuras apariciones, sin reescribir rondas (238.768483ms)
+✔ importes configurados, libro, recarga y premiación con 2 equipos (167.689986ms)
+✔ importes configurados, libro, recarga y premiación con 3 equipos (155.473115ms)
+✔ importes configurados, libro, recarga y premiación con 4 equipos (167.130341ms)
+✔ retos con importes iguales conservan su consigna independiente (133.367426ms)
+✔ importes inválidos, robo fuera de límite y modificación en ejecución se rechazan (192.478295ms)
+✔ excepción inmediata requiere autorización y se detiene en el máximo consecutivo (206.818088ms)
+✔ excepción no se activa sin ventaja, ni modifica un giro ya iniciado (118.25309ms)
+✔ baraja antigua sin esquema configurable continúa intacta (125.530203ms)
+✔ formulario guarda seis importes y expone valores predeterminados sin mutar el evento (52.866634ms)
+✔ corrección histórica no publica saldo negativo después de robos (197.290662ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1926.73539
+✔ actor: cuatro turnos, tiempos independientes, pausa, privacidad, empate y no completar (339.460789ms)
+✔ tararea: cuatro turnos, tiempos independientes, pausa, privacidad, empate y no completar (215.595913ms)
+✔ palabras-prohibidas: TV pública y avance de tarjeta sin repetir tras recarga (561.114564ms)
+✔ hazme-sonido: TV pública y avance de tarjeta sin repetir tras recarga (193.116792ms)
+✔ Roba: seis ocultas, orden por clasificación, dueños públicos, retos explícitos y robos automáticos (790.59717ms)
+✔ Roba: renderiza seis grandes con dueños, resultados agrupados y no elegidas (142.44952ms)
+✔ revisiones nuevas no reescriben eventos ni biblioteca histórica; instalación idempotente (137.272932ms)
+✔ concurso corregido 2 equipos: 14 rondas, doce juegos, repetición autorizada y premiación (5445.449307ms)
+✔ concurso corregido 3 equipos: 14 rondas, doce juegos, repetición autorizada y premiación (5561.201594ms)
+✔ concurso corregido 4 equipos: 14 rondas, doce juegos, repetición autorizada y premiación (4533.956858ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17941.074442
+✔ contrato de mecánica y visibilidad: galleta-viajera (666.768908ms)
+✔ contrato de mecánica y visibilidad: picasso-oscuras (119.990564ms)
+✔ contrato de mecánica y visibilidad: roba-y-gana (128.652792ms)
+✔ contrato de mecánica y visibilidad: tararea (214.547643ms)
+✔ contrato de mecánica y visibilidad: torre-traicionera (97.912141ms)
+✔ contrato de mecánica y visibilidad: hazme-sonido (184.714842ms)
+✔ contrato de mecánica y visibilidad: rebote-imposible (111.900075ms)
+✔ contrato de mecánica y visibilidad: manos-mantequilla (227.023495ms)
+✔ contrato de mecánica y visibilidad: actor (255.545258ms)
+✔ contrato de mecánica y visibilidad: palabras-prohibidas (434.330434ms)
+✔ contrato de mecánica y visibilidad: yo-soy-objeto (201.850721ms)
+✔ contrato de mecánica y visibilidad: cuantos-hay (329.251944ms)
+✔ posiciones configuradas en biblioteca se calculan con esa revisión, conservando el evento anterior (240.355028ms)
+✔ actualizar futuras rondas conserva íntegra una ronda simultánea histórica ya puntuada (91.904002ms)
+✔ ningún acierto fuera de plazo crea resultado y el turno siguiente queda sin arrancar (283.209191ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3610.270396
+✔ una caché completa se verifica sin servidor y solo se intenta la red una vez (9.760402ms)
+✔ una caché incompleta no se declara preparada cuando falla la red (1.087541ms)
+✔ un fallo de autenticación LAN no se oculta con recursos privados cacheados (0.313881ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20.15596
+...............................................
+----------------------------------------------------------------------
+Ran 47 tests in 36.805s
+
+OK
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

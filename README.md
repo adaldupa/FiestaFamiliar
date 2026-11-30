@@ -1,3 +1,5 @@
+> **Ensayo Windows + TV HDMI + Android:** [descarga, inicio y recuperación](ENSAYO_WINDOWS_TV_ANDROID.md). Doble clic en `INICIAR_CONCURSO.bat`; Python 3.10+, sin Node/npm para jugar. Base integrada `eaad54f`, rama `ensayo/windows-tv-android-20261130`; sin merge a main.
+
 > Integración Work + Codex: **validada en computadora y publicada para ensayo físico; sin merge a main**. [Procedencia, diferencias y 254 pruebas](INTEGRACION_WORK_CODEX_20261121.md) · [ejecución con HDMI y celular](ENSAYO_HDMI_CELULAR.md). Rama `integracion/work-codex-20261121` · [PR #1](https://github.com/adaldupa/FiestaFamiliar/pull/1).
 > Validación del 21/11/2026: ver `VALIDACION_MECANICAS_20261121.txt`. Actor y Tararea usan turnos independientes en las nuevas revisiones. Sonidos y Palabras prohibidas muestran únicamente su tarjeta activa en TV por autorización expresa; las demás pistas siguen privadas. En eventos existentes, usa **Siguiente ronda → Aplicar correcciones a futuras rondas**. Los puntos por posición son configurables en la ficha y se respetan en JavaScript y LAN; 100/75/50/25 es la tabla predeterminada, no una decisión irrevocable.
 
