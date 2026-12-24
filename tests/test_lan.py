@@ -49,6 +49,33 @@ class LANTests(unittest.TestCase):
         self.assertEqual(status, 200, raw)
         return json.loads(raw)
 
+    def test_qr_access_is_temporary_and_separate_from_the_saved_code(self):
+        from qr_conductor import control_url
+        from urllib.parse import urlsplit
+        self.publish()
+        ticket, mobile = self.server.qr_ticket, self.server.mobile_code
+        link = control_url('127.0.0.1', self.server.server_port, ticket)
+        self.assertNotIn(self.server.store.code, link)
+        self.assertNotIn(mobile, link)
+        for method in ('HEAD', 'GET'):
+            status, body, headers = self.request(method, urlsplit(link).path)
+            self.assertEqual((status, body), (303, b''))
+            self.assertEqual(headers['Location'], '/index.html#control='+mobile)
+            self.assertEqual(headers['Cache-Control'], 'no-store')
+            self.assertEqual(headers['Referrer-Policy'], 'no-referrer')
+        self.assertEqual(self.request('GET', '/conectar/invalido')[2]['Location'], '/index.html#qr-expirado')
+        for token, expected in [(ticket, 401), (mobile, 200), (self.server.store.code, 200)]:
+            self.assertEqual(self.request('GET', '/api/session', headers={'Authorization': 'Bearer '+token})[0], expected)
+        for path in ['/api/public', '/api/status', '/publico.html', '/index.html']:
+            body = self.request('GET', path)[1]
+            for key in [ticket, mobile, self.server.store.code]:
+                self.assertNotIn(key.encode(), body)
+        with lan.make_server('127.0.0.1', 0, self.tmp.name, '127.0.0.1') as restart:
+            self.assertNotEqual(ticket, restart.qr_ticket)
+            self.assertNotEqual(mobile, restart.mobile_code)
+            self.assertEqual(self.server.store.code, restart.store.code)
+            self.assertEqual(self.server.store.read(), restart.store.read())
+
     def test_private_requires_code_and_public_excludes_all_private_fields(self):
         self.publish()
         self.assertEqual(self.request('GET', '/api/session')[0], 401)

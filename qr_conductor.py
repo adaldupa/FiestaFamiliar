@@ -1,11 +1,12 @@
 """Acceso privado al conductor. No publica archivos ni abre rutas HTTP."""
-from urllib.parse import urlencode
+from urllib.parse import quote
 
 from vendor.qrcodegen import QrCode
 
 
-def control_url(address, port, code):
-    return f'http://{address}:{port}/index.html#' + urlencode({'control': code})
+def control_url(address, port, ticket):
+    # Algunos lectores móviles abren la URL sin el fragmento que sigue a #.
+    return f'http://{address}:{port}/conectar/' + quote(ticket, safe='')
 
 
 def qr_ppm(url):
@@ -20,7 +21,7 @@ def qr_ppm(url):
     return bytes(pixels)
 
 
-def show_qr(addresses, port, code):
+def show_qr(addresses, port, ticket):
     # Tk se importa solo aquí. El servidor y la conexión manual no lo requieren.
     import tkinter as tk
     from tkinter import ttk
@@ -38,13 +39,13 @@ def show_qr(addresses, port, code):
 
         label('ACCESO PRIVADO', 10, '#efc77b', True)
         label('Conecta el celular del conductor', 15, bold=True)
-        label('Usa la misma Wi-Fi y escanea con la cámara.\nAbre el enlace en el navegador del celular.')
+        label('Usa la misma Wi-Fi y escanea con la cámara.\nAbre el enlace completo en el navegador del celular.')
         picture = tk.Label(win, bg='white', borderwidth=0, highlightthickness=0)
         picture.pack(pady=10)
         address = tk.StringVar(win, value=addresses[0])
 
         def refresh(event=None):
-            data = qr_ppm(control_url(address.get(), port, code))
+            data = qr_ppm(control_url(address.get(), port, ticket))
             image = tk.PhotoImage(master=win, data=data, format='PPM')
             scale = max(1, min(8, win.winfo_screenheight() // (2 * image.width())))
             picture.image = image.zoom(scale, scale)

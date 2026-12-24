@@ -143,7 +143,19 @@ class Handler(SimpleHTTPRequestHandler):
 
     def authorized(self):
         value = self.headers.get('Authorization', '')
-        return hmac.compare_digest(value.encode(), f'Bearer {self.server.store.code}'.encode())
+        return (hmac.compare_digest(value.encode(), f'Bearer {self.server.store.code}'.encode())
+                or hmac.compare_digest(value.encode(), f'Bearer {self.server.mobile_code}'.encode()))
+
+    def connect_phone(self, route):
+        # El lector solo necesita abrir una ruta. El navegador recibe la clave
+        # temporal en una redirección local que no se almacena ni envía a la TV.
+        valid = hmac.compare_digest(route.encode(), f'/conectar/{self.server.qr_ticket}'.encode())
+        self.send_response(303)
+        self.send_header('Location', '/index.html#control=' + self.server.mobile_code if valid else '/index.html#qr-expirado')
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Referrer-Policy', 'no-referrer')
+        self.send_header('Content-Length', '0')
+        self.end_headers()
 
     def allowed_file(self):
         route = unquote(urlsplit(self.path).path)
@@ -155,6 +167,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         route = unquote(urlsplit(self.path).path).rstrip('/')
+        if route == '/conectar' or route.startswith('/conectar/'):
+            return self.connect_phone(route)
         if route == '/api/status':
             return self.reply({'mode': 'lan', 'publicUrl': self.server.base_url+'/publico.html', 'controlUrl': self.server.base_url+'/index.html'})
         if route == '/api/pairing':
@@ -175,6 +189,9 @@ class Handler(SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def do_HEAD(self):
+        route = unquote(urlsplit(self.path).path).rstrip('/')
+        if route == '/conectar' or route.startswith('/conectar/'):
+            return self.connect_phone(route)
         if unquote(urlsplit(self.path).path).lstrip('/').startswith('catalogo/') and not self.authorized():
             return self.reply({'error': 'Catálogo privado.'}, 401)
         if not self.allowed_file():
@@ -217,6 +234,9 @@ def make_server(host='0.0.0.0', port=8080, data_dir=None, advertised_host=None):
     server = ThreadingHTTPServer((host, port), Handler)
     server.daemon_threads = True
     server.store = Store(data_dir or ROOT/'.datos-locales')
+    # Ambas credenciales se renuevan al reiniciar. La clave manual queda intacta.
+    server.qr_ticket = secrets.token_hex(16)
+    server.mobile_code = secrets.token_hex(16)
     server.base_url = f'http://{advertised_host or lan_ip()}:{server.server_port}'
     return server
 

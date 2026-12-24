@@ -125,16 +125,14 @@ test('offline: navegación, estilos y sección seleccionada sobreviven recarga s
  await context.close();
 });
 
-test('QR del conductor: el enlace abre la sesión sin emparejamiento local y se limpia al recargar',async()=>{
+test('QR del conductor: el enlace anterior abre la sesión sin emparejamiento local y se limpia al recargar',async()=>{
  const lan=await startServer(true);
  const phone=await browser.newContext({viewport:{width:390,height:844}});
  try{
   // Otro host de loopback simula un cliente al que el servidor niega /api/pairing.
   const base=lan.url.replace('127.0.0.1','127.0.0.2');
   const code=fs.readFileSync(path.join(lan.dir,'control.key'),'utf8').trim();
-  const link=require('node:child_process').execFileSync('python3',['-c',
-   "from qr_conductor import control_url; import sys; print(control_url('127.0.0.2',int(sys.argv[1]),sys.stdin.read()))",
-   new URL(base).port],{input:code,encoding:'utf8'}).trim();
+  const link=base+'/index.html#control='+encodeURIComponent(code);
   assert.equal((await phone.request.get(base+'/api/pairing')).status(),403);
   assert.equal((await phone.request.get(base+'/api/session')).status(),401);
   const page=await phone.newPage(),requests=[];
@@ -270,4 +268,54 @@ test('Ruleta por Wi-Fi: giro visible en celular y TV con el mismo resultado',asy
   assert.equal((await state(page)).contest.events[0].rounds.length,1);
   assert.deepEqual(failures,[]);
  }finally{await phone.close();await display.close();lan.process.kill();fs.rmSync(lan.dir,{recursive:true,force:true});}
+});
+
+test('QR Android: abrir solo la ruta desde el lector conecta sin escribir el código',async()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'retos-qr-'));
+ const server=spawn('python3',['-u','-c',`
+import sys
+from servidor_local import make_server
+from qr_conductor import control_url
+s=make_server('127.0.0.2',0,sys.argv[1],'127.0.0.2')
+print(control_url('127.0.0.2',s.server_port,s.qr_ticket))
+s.serve_forever()
+`,dir],{stdio:['ignore','pipe','pipe']});
+ const phone=await browser.newContext({viewport:{width:390,height:844},isMobile:true});
+ try{
+  const link=await new Promise((resolve,reject)=>{
+   const timeout=setTimeout(()=>reject(Error('Servidor no disponible')),10000);
+   server.stdout.once('data',data=>{clearTimeout(timeout);resolve(new URL(data.toString().trim()));});
+  });
+  const code=fs.readFileSync(path.join(dir,'control.key'),'utf8').trim();
+  assert.equal(link.hash+link.search,'');
+  assert.ok(!link.href.includes(code));
+  const page=await phone.newPage(),requests=[];
+  page.on('request',req=>requests.push(req));
+  await page.goto(link.origin+'/index.html');
+  await page.locator('#lan-login').waitFor();
+  await page.goto(link.origin+link.pathname);
+  await page.waitForSelector('.section-nav');
+  assert.equal(page.url(),link.origin+'/index.html');
+  assert.equal(await page.locator('#lan-login').count(),0);
+  const mobile=await page.evaluate(()=>sessionStorage.getItem('retos.lan.control'));
+  assert.ok(mobile&&mobile!==code);
+  await page.reload();
+  await page.waitForSelector('.section-nav');
+  assert.ok(requests.every(req=>!req.url().includes(mobile)&&!req.url().includes(code)&&!req.headers().referer?.includes('/conectar/')));
+ }finally{await phone.close();server.kill();fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('QR anterior: al escanear con el formulario abierto se aprovecha la misma pestaña',async()=>{
+ const lan=await startServer(true);
+ const phone=await browser.newContext({viewport:{width:390,height:844}});
+ try{
+  const url=lan.url.replace('127.0.0.1','127.0.0.2')+'/index.html';
+  const page=await phone.newPage();
+  await page.goto(url);
+  await page.locator('#lan-login').waitFor();
+  const code=fs.readFileSync(path.join(lan.dir,'control.key'),'utf8').trim();
+  await page.goto(url+'#control='+code);
+  await page.waitForSelector('.section-nav');
+  assert.equal(page.url(),url);
+ }finally{await phone.close();lan.process.kill();fs.rmSync(lan.dir,{recursive:true,force:true});}
 });

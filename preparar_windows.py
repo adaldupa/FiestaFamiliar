@@ -49,12 +49,12 @@ def check_http(port):
             raise ValueError('El servidor no devolvió el modo LAN esperado.')
 
 
-def private_qr(addresses, port, code):
+def private_qr(addresses, port, ticket):
     if not addresses:
         return
     try:
         from qr_conductor import show_qr
-        show_qr(addresses, port, code)
+        show_qr(addresses, port, ticket)
     except Exception:
         # Una instalación sin Tk o sin pantalla conserva la alternativa manual.
         print('QR no disponible. Usa la direccion y el codigo privado de esta consola.', flush=True)
@@ -98,7 +98,7 @@ def run(open_browser=webbrowser.open):
             print('No se pudo abrir el navegador. Abre manualmente la direccion TV indicada.', flush=True)
         if addresses:
             print('Cierra el QR despues de escanear. Deja abierta esta consola.', flush=True)
-            private_qr(addresses, server.server_port, server.store.code)
+            private_qr(addresses, server.server_port, server.qr_ticket)
         thread.join()
     except KeyboardInterrupt:
         print('\nServidor detenido. La partida guardada se conserva.', flush=True)

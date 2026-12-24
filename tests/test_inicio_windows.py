@@ -70,13 +70,13 @@ class InicioWindowsTests(unittest.TestCase):
         self.assertNotIn('Set-NetFirewallProfile', ps)
         self.assertNotIn('Set-MpPreference', ps)
 
-    def test_qr_fragment_and_white_margin_without_network(self):
+    def test_qr_path_and_white_margin_without_network(self):
         from qr_conductor import control_url, qr_ppm
-        from urllib.parse import urlsplit, parse_qs
+        from urllib.parse import urlsplit, unquote
         code = '1234+token&abc'
         url = control_url('192.168.1.40', 8080, code)
-        self.assertEqual(url.split('#')[0], 'http://192.168.1.40:8080/index.html')
-        self.assertEqual(parse_qs(urlsplit(url).fragment), {'control': [code]})
+        self.assertFalse(urlsplit(url).fragment or urlsplit(url).query)
+        self.assertEqual(unquote(url), 'http://192.168.1.40:8080/conectar/'+code)
         with patch.object(socket, 'socket', side_effect=AssertionError('No acceder a la red')):
             fmt, size, maximum, pixels = qr_ppm(url).split(b'\n', 3)
         self.assertEqual((fmt, maximum), (b'P6', b'255'))
@@ -120,7 +120,8 @@ class InicioWindowsTests(unittest.TestCase):
                     patch.object(start, 'threading', Thread=ServerThread), \
                     contextlib.redirect_stdout(io.StringIO()):
                 start.run(open_browser=opened.append)
-            show.assert_called_once_with(ips, server.server_port, server.store.code)
+            show.assert_called_once_with(ips, server.server_port, server.qr_ticket)
+            self.assertNotEqual(server.qr_ticket, server.store.code)
             self.assertEqual(opened, [f'http://127.0.0.1:{server.server_port}/publico.html'])
             self.assertEqual(lan.Store(tmp).code, server.store.code)
 
