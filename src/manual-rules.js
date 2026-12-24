@@ -24,6 +24,19 @@ export function applyTowerRules(g){
  g.preparation='Prepara seis vasos por equipo sobre una mesa estable.';
  g.privateInstructions='Registra la finalización solo si la pirámide queda en pie y se ha construido exclusivamente con los codos.';
 }
+export function applyRewardRules(g){
+ if(g.id!=='roba-y-gana'||g.manualRevision!==1||g.rewardBalance===2)return;
+ g.rewardBalance=2;
+ g.approvedCatalogRevision+=':remontada';
+ g.mode='Elecciones por clasificación y revelación simultánea';
+ g.publicRules='Elijan por clasificación, del primero al último. Las seis tarjetas se revelan juntas. Solo los equipos rezagados pueden recibir transferencias de quienes lideran.';
+ g.steps=['Cada equipo elige una tarjeta libre. En empate se sigue el orden de equipos.',
+  'El conductor valida los retos. Si fallas, no ganas puntos ni recibes una transferencia.',
+  'Puedes recuperar hasta la mitad de tu distancia al líder. Se transfieren hasta 150 puntos en total, sin saldos negativos.'];
+ g.victory='El líder conserva sus premios de regalo o reto, pero no puede robar. Si hay varias solicitudes, el límite se reparte proporcionalmente.';
+ g.tie='Los colíderes comparten el débito. Con empate general no hay transferencias.';
+ g.noFinish='Los retos fallados no puntúan.';
+}
 export function manualCatalog(catalog){
  const c=JSON.parse(JSON.stringify(catalog));
  for(const g of c.games){
@@ -43,11 +56,7 @@ export function manualCatalog(catalog){
    g.steps=['Representante de espaldas a la TV; sus compañeros ven la tarjeta.',g.id==='hazme-sonido'?'Solo sonidos: sin palabras ni gestos.':'Sin objetivo, prohibidas ni derivados evidentes.',g.id==='hazme-sonido'?'Correcto o Pasar avanzan de tarjeta; no se repiten.':'Correcto, Pasar o infracción confirmada avanzan de tarjeta; no se repiten.'];
    g.privateInstructions='La tarjeta es pública para el equipo en TV, oculta al representante de espaldas.';
   }
-  if(g.id==='roba-y-gana'){
-   g.mode='Elecciones por clasificación; revelación simultánea';
-   g.publicRules='Seis tarjetas ocultas. Eligen por clasificación, del primero al último; empate: orden de equipos. Cada equipo elige una diferente. Todas se revelan juntas. Premios y robos automáticos; retos confirmados por el conductor.';
-   g.steps=['Cada equipo elige en su turno una tarjeta libre.','Se revelan las seis juntas, incluidas las no elegidas.','Los retos esperan confirmación; el marcador se aplica una sola vez tras revisión.'];
-  }
+  applyRewardRules(g);
  }
  return c;
 }

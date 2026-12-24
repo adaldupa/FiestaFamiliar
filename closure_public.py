@@ -68,7 +68,7 @@ def validate_closure(e):
     if 'rewardAmounts' in e['settings']:
         g = next((g for g in e['selectedGames'] if g['id'] == 'roba-y-gana'), None)
         require(g is not None, 'Falta Roba y Gana.')
-        validate_amounts(e['settings']['rewardAmounts'], g['scoring'])
+        validate_amounts(e['settings']['rewardAmounts'], g['scoring'], e['settings'].get('rewardAmountsVersion') == 2)
     a = e.get('awards')
     if a and a['status'] == 'presenting': require(e['phase'] == 'awards', 'Ceremonia activa fuera de etapa.')
     if e['phase'] == 'awards' or a and a['status'] == 'finished':

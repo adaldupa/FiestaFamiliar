@@ -5,6 +5,12 @@ import {renderWheel,wheelVisual} from './wheel.js';
 const str=x=>typeof x==='string'?x.slice(0,5000):'',num=x=>Number.isFinite(x)?x:0;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function publicTransfer(card,dto){
+ if(dto.game?.id==='roba-y-gana'&&card.balance&&['steal','challenge'].includes(card.kind)){
+  const {limit,passed,sources}=card.balance;
+  if(!Number.isInteger(limit)||limit<1||limit>1000)return {};
+  const rows=Array.isArray(sources)?sources.filter(s=>s&&s.from!==card.teamId&&dto.teams.some(x=>x.id===s.from)&&Number.isInteger(s.amount)&&s.amount>0&&s.amount<=150).slice(0,3).map(({from,amount})=>({from,amount})):null;
+  return {balance:{limit,passed:typeof passed==='boolean'?passed:null,sources:rows}};
+ }
  const t=card.transfer;
  if(dto.game?.id!=='roba-y-gana'||card.kind!=='steal'||!t||t.from===card.teamId||
     !dto.teams.some(x=>x.id===card.teamId)||!dto.teams.some(x=>x.id===t.from)||

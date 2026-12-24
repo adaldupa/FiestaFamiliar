@@ -66,6 +66,39 @@ class PostensayoLAN(unittest.TestCase):
         store = lan.Store(self.tmp.name)
         self.assertEqual(store.read()['state'], revealed)
         public = store.read(public=True)['snapshot']['contest']
-        transfers = {c['teamId']: c['transfer'] for c in public['execution']['rewards'] if 'transfer' in c}
-        self.assertEqual(transfers, {'t1': {'from': 't2', 'amount': 50}, 't4': {'from': 't1', 'amount': 25}})
+        transfers = {c['teamId']: c['balance']['sources'] for c in public['execution']['rewards'] if c['teamId'] and 'balance' in c}
+        self.assertEqual(transfers, {'t1': [], 't4': [{'from': 't1', 'amount': 37}]})
         self.assertNotIn('rewardSnapshot', json.dumps(public))
+
+    def test_balanced_settlement_matches_host_for_every_assignment(self):
+        from itertools import permutations
+        from reward_config import settle_rewards, DEFAULT_REWARDS
+        script = """
+        import {settleRewards, rewardCards, DEFAULT_REWARDS} from './src/reward-config.js';
+        import fs from 'node:fs';
+        const cases=JSON.parse(fs.readFileSync(0));
+        console.log(JSON.stringify(cases.map(f=>settleRewards(
+          {...f,rewardCards:rewardCards(DEFAULT_REWARDS)},Object.keys(f.rewardSnapshot.balances)))));
+        """
+        cases = []
+        for scores in [[500, 250], [600, 425, 300], [700, 500, 425, 350], [301, 301, 25, 0], [11, 0, 0, 0]]:
+            ids = [f't{i}' for i in range(len(scores))]
+            for slots in permutations(range(6), len(ids)):
+                for passed in [False, True]:
+                    cases.append(dict(rewardSnapshot=dict(balances=dict(zip(ids, scores))),
+                                      choices=dict(zip(ids, slots)),
+                                      rewardDecisions={tid: dict(success=passed) for tid in ids}))
+        results = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', script],
+                                                     input=json.dumps(cases).encode(), cwd=ROOT))
+        cards = [dict(slot=k, amount=n, kind=k[:-1]) for k, n in DEFAULT_REWARDS.items()]
+        self.assertEqual(len(results), len(cases))
+        for case, expected in zip(cases, results):
+            balances = case['rewardSnapshot']['balances']
+            actual = settle_rewards(dict(case, rewardCards=cards), list(balances))
+            self.assertEqual(actual, expected)
+            self.assertLessEqual(sum(m['amount'] for rows in actual['sources'].values() for m in rows), 150)
+            for tid, value in balances.items():
+                self.assertGreaterEqual(value + actual['points'][tid], 0)
+                rows = actual['sources'].get(tid, [])
+                self.assertLessEqual(sum(m['amount'] for m in rows), (max(balances.values()) - value) // 2)
+                self.assertTrue(all(balances[m['from']] == max(balances.values()) for m in rows))

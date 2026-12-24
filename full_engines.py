@@ -1,4 +1,4 @@
-from reward_config import validate_deck, challenge_index
+from reward_config import validate_deck, challenge_index, settle_rewards, CHALLENGE_TRANSFERS
 """Validación y proyección LAN de motores definitivos; no expone bancos ni objetivos."""
 import math
 from biblioteca_validacion import require
@@ -15,6 +15,11 @@ def calculate(e, r):
     if f.get('scoreOverride'):
         return dict(f['scoreOverride']['points'])
     if f['mode'] == 'special':
+        if f.get('rewardSchema') == 2:
+            require(f['revealed'] and f.get('rewardPolicy') == 'comeback-v2', 'Falta revelar las tarjetas.')
+            result = settle_rewards(f, [t['id'] for t in e['teams']])
+            require(result is not None, 'Falta validar un reto.')
+            return result['points']
         if f.get('rewardPolicy'):
             before = f['rewardSnapshot']['balances']
             balances, available = dict(before), dict(before)
@@ -83,6 +88,10 @@ def validate_full(e, r):
     require(f['target'] is None or integer(f['target']), 'Objetivo inválido.')
     require(all(tid in tids and integer(v) for tid, v in f['estimates'].items()), 'Estimaciones inválidas.')
     expected = {('gift', 100), ('gift', 75), ('steal', 50), ('steal', 25), ('challenge', 100), ('challenge', 50)}
+    require((g.get('rewardBalance') == 2) == (f.get('rewardSchema') == 2), 'Versión de premios inconsistente.')
+    if f.get('rewardSchema') == 2:
+        require(g['id'] == 'roba-y-gana' and f.get('manualRevision') == 1 and
+                (not f['revealed'] or f.get('choiceOrder') and f.get('rewardPolicy') == 'comeback-v2'), 'Falta la clasificación del reparto.')
     if 'rewardSchema' in f:
         validate_deck(f, g)
     else:
@@ -91,6 +100,8 @@ def validate_full(e, r):
     for tid, d in f['rewardDecisions'].items():
         require(tid in tids and tid in f['choices'], 'Decisión de premio inválida.')
         card = f['rewardCards'][f['choices'][tid]]
+        if f.get('rewardSchema') == 2:
+            require(f['revealed'] and card['kind'] == 'challenge', 'Solo el conductor valida los retos.')
         require(d.get('targetId') in tids and d['targetId'] != tid if card['kind'] == 'steal' else card['kind'] == 'challenge' and type(d.get('success')) is bool, 'Resolución inválida.')
     if 'choiceOrder' in f:
         order = f['choiceOrder']
@@ -120,7 +131,16 @@ def public_full(r, phase=None):
             'progress': [] if r['game']['id'] == 'manos-mantequilla' else [{'teamId': t['teamId'], 'hits': t.get('bounces', 0) if r['game']['id'] == 'rebote-imposible' else None, 'completed': f['results'].get(t['teamId'], {}).get('completed') is True} for t in r['turns']],
             'rewards': [dict(index=i, kind=c['kind'], amount=c['amount'], teamId=next((tid for tid, index in f['choices'].items() if index == i), None), challenge=f['challenges'][challenge_index(c)] if c['kind'] == 'challenge' else None) for i, c in enumerate(f['rewardCards'])] if f['revealed'] else None}
 
-    if f['revealed'] and f.get('rewardPolicy') and 'choiceOrder' in f:
+    if f['revealed'] and f.get('rewardSchema') == 2:
+        result = settle_rewards(f, [turn['teamId'] for turn in r['turns']])
+        for reward in public['rewards']:
+            if reward['kind'] == 'gift':
+                continue
+            tid = reward['teamId']
+            limit = reward['amount'] if reward['kind'] == 'steal' else CHALLENGE_TRANSFERS[f['rewardCards'][reward['index']]['slot']]
+            passed = f['rewardDecisions'].get(tid, {}).get('success') if reward['kind'] == 'challenge' else None
+            reward['balance'] = dict(limit=limit, passed=passed, sources=result['sources'].get(tid, []) if result else None)
+    elif f['revealed'] and f.get('rewardPolicy') and 'choiceOrder' in f:
         available = dict(f['rewardSnapshot']['balances'])
         for turn in r['turns']:
             tid = turn['teamId']

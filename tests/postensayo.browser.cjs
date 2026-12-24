@@ -30,7 +30,7 @@ test('Ensayo físico: reglas de codos y transferencia visible solo al revelar',a
   await page.locator('[data-full="reveal"]').click();
   await page.locator('#confirmation button[value="ok"]').click();
   const teams=C.activeEvent(s).teams;
-  for(const [i,n] of [[1,50],[3,25]]){
+  for(const [i,n] of [[1,12],[3,37]]){
    const tile=tv.locator('.reward-tile.revealed').filter({hasText:teams[i].name});
    await tile.getByText(`Gana +${n} puntos · ${teams[0].name} pierde ${n}`).waitFor();
   }
@@ -41,4 +41,45 @@ test('Ensayo físico: reglas de codos y transferencia visible solo al revelar',a
   assert.match(await tv.locator('.challenge-rule').innerText(),/No uses manos ni dedos/);
   assert.equal(await host.locator('[data-full="complete"]').count(),4);
  }finally{await ctx.close();}
+});
+
+test('Remontada en TV y conductor: reto pendiente, reparto y confirmación',async()=>{
+ const context=await browser.newContext({viewport:{width:1440,height:900}});
+ try{
+  const page=await context.newPage(),s=fixtures.revised();
+  fixtures.playRevised(s,'galleta-viajera');
+  const r=fixtures.openRevised(s,'roba-y-gana'),teams=C.activeEvent(s).teams;
+  await page.goto(url+'/index.html');
+  await page.waitForSelector('.section-nav');
+  await page.evaluate(({k,s})=>localStorage.setItem(k,JSON.stringify(s)),{k:KEY,s});
+  await page.reload();
+  await page.locator('.section-nav [data-section="concurso"]').click();
+  await page.locator('[data-full="start"]').click();
+  const tv=await context.newPage();
+  await tv.goto(url+'/publico.html');
+  await tv.locator('.reward-tile.facedown').first().waitFor();
+  for(const slot of ['stealA','giftA','challengeA','stealB']){
+   const index=r.full.rewardCards.findIndex(c=>c.slot===slot);
+   await page.locator(`[data-full="choose"][data-index="${index}"]`).click();
+  }
+  await page.locator('[data-full="reveal"]').click();
+  await page.locator('#confirmation button[value="ok"]').click();
+  await tv.getByText('Pendiente de validación').waitFor();
+  assert.ok(!(await tv.locator('body').innerText()).includes('pierde'));
+  const form=page.locator('[data-full-form="reward"]');
+  await form.locator('select').selectOption('true');
+  await form.locator('button').click();
+  for(const view of [page,tv]){
+   await view.getByText(`Reto superado +50 · Gana +25 puntos · ${teams[0].name} pierde 25`).waitFor();
+   await view.getByText(`Gana +37 puntos · ${teams[0].name} pierde 37`).waitFor();
+  }
+  await page.locator('[data-full="finish"]').click();
+  await page.locator('#confirmation button[value="ok"]').click();
+  await page.locator('[data-contest="review"]').click();
+  await page.locator('[data-contest="confirm"]').click();
+  await page.locator('#confirmation button[value="ok"]').click();
+  await tv.locator('[data-public-screen="results"]').waitFor();
+  const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY);
+  assert.deepEqual(C.scores(C.activeEvent(saved)),{t1:38,t2:100,t3:125,t4:62});
+ }finally{await context.close();}
 });
