@@ -117,7 +117,7 @@ def public_full(r, phase=None):
     f = r['full']
     card = f['cards'].get(r['currentTeamId']) if phase == 'timer_active' and f['clock']['status'] == 'running' and r['game']['id'] in ['palabras-prohibidas', 'hazme-sonido'] and r['game']['scoring']['mode'] == 'hits' else None
     public = {'simultaneous': f['simultaneous'], 'unlimited': r['game'].get('unlimited') is True,
-            'progress': [{'teamId': t['teamId'], 'hits': t.get('bounces', 0) if r['game']['id'] == 'rebote-imposible' else None, 'completed': f['results'].get(t['teamId'], {}).get('completed') is True} for t in r['turns']],
+            'progress': [] if r['game']['id'] == 'manos-mantequilla' else [{'teamId': t['teamId'], 'hits': t.get('bounces', 0) if r['game']['id'] == 'rebote-imposible' else None, 'completed': f['results'].get(t['teamId'], {}).get('completed') is True} for t in r['turns']],
             'rewards': [dict(index=i, kind=c['kind'], amount=c['amount'], teamId=next((tid for tid, index in f['choices'].items() if index == i), None), challenge=f['challenges'][challenge_index(c)] if c['kind'] == 'challenge' else None) for i, c in enumerate(f['rewardCards'])] if f['revealed'] else None}
 
     if 'choiceOrder' in f:

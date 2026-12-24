@@ -1,8 +1,22 @@
 // Revisión aprobada el 20-11-2026. Se instala como nuevas revisiones de Biblioteca.
 // No muta catálogos originales ni instantáneas de eventos ya creados.
+export function applyGloveTurns(g){
+ if(g.id!=='manos-mantequilla'||g.executionVersion!==1||g.executionMode!=='simultaneous')return;
+ g.executionMode='turns';
+ g.mode='Un equipo por turno';
+ g.manualRevision=1;
+ g.approvedCatalogRevision+=':guantes';
+ g.seconds=120;
+ g.unlimited=false;
+ g.publicRules='Cada equipo tiene 120 segundos para envolver correctamente una caja con el mismo par de guantes. Gana el menor tiempo válido.';
+ g.steps=['Ponte los guantes cuando llegue tu turno.','El conductor inicia el reloj y valida la caja envuelta.','Si no terminas, recibes cero puntos. Pasa los guantes al siguiente equipo.'];
+ g.privateInstructions='Registra la finalización solo si la caja está bien envuelta. En otro caso, finaliza el turno sin completar.';
+ for(const m of g.materials)if(m.name==='Guantes de cocina')m.unit='par compartido';
+}
 export function manualCatalog(catalog){
  const c=JSON.parse(JSON.stringify(catalog));
  for(const g of c.games){
+  applyGloveTurns(g);
   if(!['actor','tararea','roba-y-gana','hazme-sonido','palabras-prohibidas'].includes(g.id))continue;
   g.approvedCatalogRevision=String(g.approvedCatalogRevision)+':manual-20261120';g.manualRevision=1;
   if(['actor','tararea'].includes(g.id)){

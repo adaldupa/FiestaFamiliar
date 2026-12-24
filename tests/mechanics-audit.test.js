@@ -12,7 +12,7 @@ const mechanics=[
  ['galleta-viajera',true,90,'position'],['picasso-oscuras',true,90,'position'],
  ['roba-y-gana',true,null,'special'],['tararea',false,60,'position'],
  ['torre-traicionera',true,90,'position'],['hazme-sonido',false,60,'hits'],
- ['rebote-imposible',true,null,'position'],['manos-mantequilla',true,120,'position'],
+ ['rebote-imposible',true,null,'position'],['manos-mantequilla',false,120,'position'],
  ['actor',false,90,'position'],['palabras-prohibidas',false,60,'hits'],
  ['yo-soy-objeto',false,90,'hits'],['cuantos-hay',true,null,'closeness']
 ];
@@ -62,4 +62,30 @@ test('ningún acierto fuera de plazo crea resultado y el turno siguiente queda s
  assert.equal(r.full.results.t1.completed,false);assert.equal(r.currentTeamId,'t2');
  assert.equal(r.full.clock.status,'idle');assert.equal(r.full.clock.remainingMs,90000);
  T.validateState(T.clone(s));
+});
+
+test('Manos en partida anterior: turnos privados, empate y tiempo agotado',()=>{
+ const s=T.validateState(JSON.parse(JSON.stringify(fresh()))),e=C.activeEvent(s);
+ const original=T.clone(e.selectedGames),r=openRevised(s,'manos-mantequilla');
+ assert.deepEqual(e.selectedGames,original);
+ for(const [i,ms] of [30000,20000,20000,120000].entries()){
+  const teamId=e.teams[i].id,now=10000+i*130000;
+  assert.equal(r.currentTeamId,teamId);
+  assert.equal(r.full.clock.remainingMs,120000);
+  C.startTimer(s,now);
+  const dto=T.publicSnapshot(s).contest;
+  assert.equal(dto.activeTeamId,teamId);
+  assert.deepEqual(dto.execution.progress,[]);
+  assert.throws(()=>F.fullAction(s,'complete',{teamId:e.teams[(i+1)%4].id},now+1));
+  if(ms===120000){
+   assert.throws(()=>F.fullAction(s,'complete',{teamId},now+ms+1));
+   assert.equal(C.recoverTimer(s,now+ms),true);
+  }else F.fullAction(s,'complete',{teamId},now+ms);
+  T.validateState(T.clone(s));
+ }
+ assert.deepEqual(r.turns.map(t=>t.outcome.points),[50,100,100,0]);
+ C.reviewScores(s);
+ assert.equal(e.ledger.length,0);
+ C.confirmScores(s,r.draft.id);
+ assert.deepEqual(e.ledger.map(m=>m.amount),[50,100,100,0]);
 });
