@@ -21,7 +21,18 @@ export function presentationMode(s,now=Date.now()) {
   return 'welcome';
 }
 // Renderer de datos públicos: la animación representa una selección ya calculada.
-export function wheelVisual(w,now=Date.now(),reduced=false){const progress=reduced||!w.duration?1:Math.max(0,Math.min(1,(now-w.startedAt)/w.duration));return {rotation:(w.rotation||0)*(1-Math.pow(1-progress,4)),complete:progress===1};}
+export function wheelVisual(w,now=Date.now(),reduced=false){const progress=reduced||!w.duration?1:Math.max(0,Math.min(1,(now-w.startedAt)/w.duration));return {rotation:(w.rotation||0)*(1-Math.pow(1-progress,w.duration===5000?2:4)),complete:progress===1};}
+// La TV y el conductor siguen el reloj del servidor, incluso al recargar.
+export function animateWheel(el,w,now,reduced,onFinish){
+ function paint(){
+  if(!el.isConnected)return;
+  const frame=wheelVisual(w,now(),reduced);
+  el.style.setProperty('--rotation',frame.rotation+'deg');
+  if(frame.complete)onFinish?.();
+  else requestAnimationFrame(paint);
+ }
+ paint();
+}
 export function renderWheel(w,now=Date.now(),reduced=false){
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const candidates=w?.candidates||[];if(!candidates.length)return '<p>No hay minijuegos elegibles.</p>';

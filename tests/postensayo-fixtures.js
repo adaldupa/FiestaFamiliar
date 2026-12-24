@@ -9,9 +9,13 @@ export const corrected=manualCatalog(catalog);
 export function revised(k=4){const s=fresh(k);installApproved(s,corrected);C.configureEventGames(s,C.activeEvent(s).selectedGames.map(g=>({id:g.id,ruleVersion:s.contest.library.games.find(x=>x.id===g.id).ruleVersion})));X.enableClosure(s,[]);return s;}
 export function openRevised(s,id){
  const e=C.activeEvent(s);if([C.PHASE.SCORES,C.PHASE.CLOSED].includes(e.phase))C.nextRound(s);
+ // Los ensayos aislados de tarjetas usan una selección explícita de un solo juego.
+ if(id==='roba-y-gana'&&!C.eligibleGames(s).some(g=>g.id===id)){
+  C.configureEventGames(s,[e.selectedGames.find(g=>g.id===id)]);
+ }
  for(let i=0;i<3000;i++){const seed='manual-'+i,x=T.clone(s);if(C.drawGame(x,seed,1000,{extraReward:true}).game.id===id){C.drawGame(s,seed,1000,{extraReward:true});break;}}
  const r=C.activeRound(e);if(r?.game.id!==id)throw Error('No se encontró '+id);
- C.finishDraw(s,4000);C.presentInstructions(s);C.setRepresentatives(s,T.clone(r.representatives));if(r.game.requiredRepresentatives===2)fullAction(s,'pairs',{pairs:Object.fromEntries(e.teams.map(t=>[t.id,[r.representatives[t.id],t.members.find(p=>p!==r.representatives[t.id])]]))});C.prepareChallenge(s);return r;
+ C.finishDraw(s,r.draw.startedAt+r.draw.duration);C.presentInstructions(s);C.setRepresentatives(s,T.clone(r.representatives));if(r.game.requiredRepresentatives===2)fullAction(s,'pairs',{pairs:Object.fromEntries(e.teams.map(t=>[t.id,[r.representatives[t.id],t.members.find(p=>p!==r.representatives[t.id])]]))});C.prepareChallenge(s);return r;
 }
 export function playRevised(s,id,capture=()=>{}){
  const r=openRevised(s,id),e=C.activeEvent(s),f=r.full;capture();let n=10000;

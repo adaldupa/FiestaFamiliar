@@ -1,6 +1,6 @@
 import {renderRewardBoard} from './reward-show.js';
 import {displayedGame} from './presentation-copy.js';
-import {renderWheel,wheelVisual} from './wheel.js';
+import {renderWheel,animateWheel} from './wheel.js';
 // Frontera pública: ninguna dependencia del catálogo ni del estado privado.
 const str=x=>typeof x==='string'?x.slice(0,5000):'',num=x=>Number.isFinite(x)?x:0;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -57,9 +57,13 @@ function renderModernStage(c,now,reduced){
 }
 
 // Actualiza solo la animación de la ruleta: no reconstruye la escena ni reinicia transiciones.
-export function updatePublicWheel(root,c,now,reduced=false){
+export function startPublicWheel(root,c,now,reduced=false){
  const el=root.querySelector('.screen-wheel .labelled-wheel');if(!el||!c.wheel)return;
- const frame=wheelVisual(c.wheel,now,reduced);el.style.setProperty('--rotation',frame.rotation+'deg');
- const title=root.querySelector('.screen-wheel .contest-draw>h1'),caption=root.querySelector('.screen-wheel .contest-draw>p'),hint=root.querySelector('.screen-wheel .wheel-hint');
- if(title)title.textContent=frame.complete?c.game?.name||'Minijuego seleccionado':'¡GIRA LA RULETA!';if(caption)caption.textContent=frame.complete?'Minijuego seleccionado':'La suerte está en juego';if(hint)hint.hidden=frame.complete;
+ animateWheel(el,c.wheel,now,reduced,()=>{
+  const draw=el.closest('.contest-draw');
+  draw.querySelector('h1').textContent=c.game?.name||'Minijuego seleccionado';
+  draw.querySelector('p').textContent='Minijuego seleccionado';
+  const hint=draw.querySelector('.wheel-hint');
+  if(hint)hint.hidden=true;
+ });
 }

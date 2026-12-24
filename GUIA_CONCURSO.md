@@ -14,7 +14,7 @@ Para un ensayo independiente puedes usar `python3 servidor_local.py --port 8093 
 
 1. Si ves **Continuar sesión**, pulsa ese botón para retomar la partida. Si aún faltan equipos, revisa **Participantes** y confírmalos en **Equipos**.
 2. Cuando veas **Listos para iniciar**, marca **Acepto las reglas del concurso** y pulsa **Iniciar concurso** desde **Inicio** o **Concurso**. Si deseas cambiar la selección, abre antes **Personalizar nombre, juegos y reglas**. Roba y Gana permanece incluido.
-3. Pulsa **Girar ruleta**. Puedes dejar la semilla tal como está. La TV muestra el mismo sorteo y el resultado se guarda una sola vez.
+3. Pulsa **Girar ruleta**. Puedes dejar la semilla tal como está. En la versión actual el giro dura cinco segundos. El celular y la TV siguen el mismo sorteo. Si la rueda aparece quieta, revisa **Inicio → TV, sonido y movimiento → Reducir movimiento** y la preferencia de movimiento del dispositivo.
 4. Cuando termine el giro, pulsa **Revelar resultado**. Si recargas el conductor o la TV, se conserva la ronda.
 5. Pulsa Presentar instrucciones, confirma representantes (o hazlo antes de revelar si así configuraste el evento) y revisa materiales y pasos públicos. La TV recibe únicamente información pública.
 6. Si aparece **Motor pendiente de integración**, avanza hasta la preparación y su estado de ejecución pendiente. No hay captura de resultados ni puntos para esa dinámica. Recarga ambas pantallas: conservan el estado.
@@ -22,7 +22,7 @@ Para un ensayo independiente puedes usar `python3 servidor_local.py --port 8093 
 8. Si elegiste expresamente una revisión con motor operativo de puntos fijos/manual (por ejemplo la revisión original del actor), prepara sus turnos, inicia, pausa, reanuda y finaliza el reloj. Captura resultados reales, revisa y confirma. La asignación se aplica una vez. Las tarjetas privadas siguen reservadas al conductor.
 9. Usa los controles de pantalla pública para mostrar Clasificación y volver al estado de la ronda. Cambiar secciones no reinicia el reloj. Resultados conserva el historial y las correcciones previas.
 
-Los juegos completados solo reaparecen si su ficha permite repetición o hay autorización expresa. Los omitidos ordinarios deben reintroducirse. Roba y Gana siempre queda disponible; su motor de premios sigue pendiente.
+Los juegos completados solo reaparecen si su ficha permite repetición o hay autorización expresa. Los omitidos ordinarios deben reintroducirse. **Roba y Gana** entra al sorteo tras completar tres retos ordinarios en la versión de remontada. Los retos omitidos o cerrados sin resultados no cuentan. La regla de ventaja también espera esos tres retos. Si se acaban antes los juegos de una lista corta, el conductor puede autorizar una ronda extra. Una reunión exclusiva de Roba y Gana permite jugarlo directamente.
 
 ## Ejecutar las pruebas
 

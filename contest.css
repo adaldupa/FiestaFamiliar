@@ -8,6 +8,11 @@
 /* El eje es concéntrico con la ruleta, independientemente del tamaño y del giro. */
 .labelled-wheel .wheel-pin{position:absolute;inset:46%;border-radius:50%;background:radial-gradient(circle closest-side,#fff2bf,#e3b860 60%,#a56a23 73%,#ffdf94 80%,#ffdf94 92%,#523516 95%);box-shadow:0 0 5px #0007}
 .wheel-label{position:absolute;left:50%;top:50%;width:85px;font:700 11px Text;text-align:center;line-height:1.1;color:#fff5d8;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(calc(var(--wheel-size) * -.31)) rotate(calc(-1 * var(--angle)));text-shadow:0 1px 3px #000;overflow-wrap:anywhere}
+/* Al reservar Roba y Gana, las once etiquetas dejan espacio al nombre inferior. */
+.labelled-wheel[data-sectors="11"] .wheel-label:is(:nth-child(1),:nth-child(5)){left:53%}
+.labelled-wheel[data-sectors="11"] .wheel-label:is(:nth-child(7),:nth-child(11)){left:47%}
+.labelled-wheel[data-sectors="11"] .wheel-label:is(:nth-child(5),:nth-child(7)){top:47%}
+.labelled-wheel[data-sectors="11"] .wheel-label:is(:nth-child(2),:nth-child(10)){top:52%}
 /* Con doce sectores, separa los nombres que se tocan sobre el eje vertical. */
 .labelled-wheel[data-sectors="12"] .wheel-label:is(:nth-child(1),:nth-child(6)){left:53%}
 .labelled-wheel[data-sectors="12"] .wheel-label:is(:nth-child(7),:nth-child(12)){left:47%}

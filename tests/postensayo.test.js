@@ -17,7 +17,7 @@ test('Roba: seis ocultas, orden por clasificación, dueños públicos, retos exp
  F.fullAction(s,'reveal',{},12000);assert.equal(f.rewardDecisions.t1,undefined);assert.throws(()=>F.fullAction(s,'reward',{teamId:'t1',targetId:'t2'},12001));assert.equal(T.publicSnapshot(s).contest.execution.rewards.length,6);assert.throws(()=>C.finishTimer(s,12500));F.fullAction(s,'reward',{teamId:'t3',success:true},13000);F.fullAction(s,'reward',{teamId:'t4',success:false},13000);C.finishTimer(s,14000);assert.deepEqual(F.calculateFull(e,r),{t1:-25,t2:25,t3:75,t4:0});C.reviewScores(s);C.confirmScores(s,r.draft.id);assert.throws(()=>C.confirmScores(s,r.draft?.id));reload(s);});
 test('Roba: renderiza seis grandes con dueños, resultados agrupados y no elegidas',()=>{const s=revised(),r=openRevised(s,'roba-y-gana');C.startTimer(s,10000);let dto=sanitizeContest(T.publicSnapshot(s).contest),tv=renderContestStage(dto),host=renderFullHost(s,10000);assert.equal((tv.match(/facedown/g)||[]).length,6);assert.ok(host.includes('Elige'));for(const [i,tid] of r.full.choiceOrder.entries())F.fullAction(s,'choose',{teamId:tid,index:i},11000);F.fullAction(s,'reveal',{},12000);tv=renderContestStage(sanitizeContest(T.publicSnapshot(s).contest));host=renderFullHost(s,12000);assert.equal((tv.match(/reward-tile revealed/g)||[]).length,6);assert.ok(tv.includes('Tarjetas que nadie eligió'));assert.ok(host.includes('Resultados por equipo'));});
 test('revisiones nuevas no reescriben eventos ni biblioteca histórica; instalación idempotente',()=>{const s=fresh(),r=open(s,'actor'),events=JSON.stringify(s.contest.events),versions=T.clone(s.contest.library.versions);installApproved(s,corrected);assert.equal(JSON.stringify(s.contest.events),events);assert.deepEqual(s.contest.library.versions.slice(0,versions.length),versions);assert.equal(r.full.simultaneous,true);const n=s.contest.library.versions.length;installApproved(s,manualCatalog(catalog));assert.equal(s.contest.library.versions.length,n);reload(s);});
-for(const k of [2,3,4])test(`concurso corregido ${k} equipos: 14 rondas, doce juegos, repetición autorizada y premiación`,()=>{let s=revised(k);for(const g of catalog.games){playRevised(s,g.id,()=>reload(s));s=reload(s);}C.nextRound(s);assert.equal(C.ordinaryGamesExhausted(s),true);assert.ok(renderContest(s).includes('Finalizar concurso'));const before=JSON.stringify(s);assert.throws(()=>C.drawGame(s,'extra',1000));assert.equal(JSON.stringify(s),before);for(let i=0;i<2;i++){playRevised(s,'roba-y-gana',()=>reload(s));if(i===0)C.nextRound(s);}const e=C.activeEvent(s);assert.equal(e.rounds.length,14);assert.ok(e.rounds.slice(-2).every(r=>e.audit.some(a=>a.type==='game_drawn'&&a.roundId===r.id&&a.detail.extraRewardAuthorized)));X.beginAwards(s,'Ensayo automatizado');const a=e.awards;while(a.index<a.places.length-1)X.awardsAction(s,'next',{ceremonyId:a.id,index:a.index});X.awardsAction(s,'finish',{ceremonyId:a.id,reason:'Cierre'});reload(s);assert.equal(e.status,'finished');assert.ok(Object.values(C.scores(e)).every(n=>n>=0));});
+for(const k of [2,3,4])test(`concurso corregido ${k} equipos: 14 rondas, doce juegos, repetición autorizada y premiación`,()=>{let s=revised(k);for(const g of [...catalog.games].sort((a,b)=>Number(a.id==='roba-y-gana')-Number(b.id==='roba-y-gana'))){playRevised(s,g.id,()=>reload(s));s=reload(s);}C.nextRound(s);assert.equal(C.ordinaryGamesExhausted(s),true);assert.ok(renderContest(s).includes('Finalizar concurso'));const before=JSON.stringify(s);assert.throws(()=>C.drawGame(s,'extra',1000));assert.equal(JSON.stringify(s),before);for(let i=0;i<2;i++){playRevised(s,'roba-y-gana',()=>reload(s));if(i===0)C.nextRound(s);}const e=C.activeEvent(s);assert.equal(e.rounds.length,14);assert.ok(e.rounds.slice(-2).every(r=>e.audit.some(a=>a.type==='game_drawn'&&a.roundId===r.id&&a.detail.extraRewardAuthorized)));X.beginAwards(s,'Ensayo automatizado');const a=e.awards;while(a.index<a.places.length-1)X.awardsAction(s,'next',{ceremonyId:a.id,index:a.index});X.awardsAction(s,'finish',{ceremonyId:a.id,reason:'Cierre'});reload(s);assert.equal(e.status,'finished');assert.ok(Object.values(C.scores(e)).every(n=>n>=0));});
 
 test('Torre: codos en conductor y TV, misma ronda simultánea y puntuación',()=>{
  const s=fresh(),e=C.activeEvent(s),old=T.clone(e.selectedGames);
@@ -131,5 +131,59 @@ test('Remontada: respeta el historial y solo admite nuevos importes dentro de lo
  const next=playRevised(s,'roba-y-gana');
  assert.equal(next.full.rewardAmounts.giftA,30);
  assert.deepEqual(r,history);
+ reload(s);
+});
+
+test('Ruleta de remontada: tres retos puntuados antes de Roba, incluso con ventaja automática',()=>{
+ const s=revised(),e=C.activeEvent(s);
+ X.configureClosure(s,{enabled:true,lead:25,cooldown:1});
+ const eligible=()=>C.eligibleGames(s).map(g=>g.id);
+ assert.equal(eligible().length,11);
+ assert.match(renderContest(s),/tras completar tres retos/);
+ for(const id of ['galleta-viajera','picasso-oscuras','torre-traicionera']){
+  assert.ok(!eligible().includes('roba-y-gana'));
+  const r=playRevised(s,id);
+  assert.ok(!r.draw.ids.includes('roba-y-gana'));
+  assert.equal(r.draw.duration,5000);
+  C.nextRound(s);
+  reload(s);
+ }
+ assert.deepEqual(eligible(),['roba-y-gana']);
+ X.configureClosure(s,{enabled:false});
+ assert.ok(eligible().includes('roba-y-gana'));
+ assert.ok(eligible().length>1);
+ assert.equal(T.publicSnapshot(s).contest.availableCount,eligible().length);
+});
+
+test('Ruleta: omitir no adelanta Roba, sin movimiento se respeta y los giros guardados no se recalculan',()=>{
+ const s=revised(),e=C.activeEvent(s);
+ const r=C.drawGame(s,'giro',1000);
+ assert.equal(r.draw.duration,5000);
+ assert.ok(!r.draw.ids.includes('roba-y-gana'));
+ assert.throws(()=>C.finishDraw(s,5999),/Espera/);
+ assert.deepEqual(C.activeRound(C.activeEvent(reload(s))).draw,r.draw);
+ r.draw.duration=2400;
+ assert.deepEqual(C.activeRound(C.activeEvent(reload(s))).draw,r.draw);
+ C.skipGame(s,'Falta material');
+ for(const id of ['galleta-viajera','picasso-oscuras','torre-traicionera'].filter(id=>id!==r.game.id).slice(0,2)){
+  playRevised(s,id);C.nextRound(s);
+ }
+ assert.ok(!C.eligibleGames(s).some(g=>g.id==='roba-y-gana'));
+ s.presentation.reducedMotion=true;
+ const quiet=C.drawGame(s,'quiet',9000);
+ assert.equal(quiet.draw.duration,0);
+ C.finishDraw(s,9000);
+ assert.equal(e.phase,C.PHASE.SELECTED);
+});
+
+test('Una lista corta permite Roba solo con autorización al agotar los demás juegos',()=>{
+ const s=revised(2),e=C.activeEvent(s);
+ C.configureEventGames(s,e.selectedGames.filter(g=>['galleta-viajera','roba-y-gana'].includes(g.id)));
+ assert.deepEqual(C.eligibleGames(s).map(g=>g.id),['galleta-viajera']);
+ playRevised(s,'galleta-viajera');
+ C.nextRound(s);
+ assert.throws(()=>C.drawGame(s,'extra',9000),/autoriza/);
+ const extra=C.drawGame(s,'extra',9000,{extraReward:true});
+ assert.deepEqual(extra.draw.ids,['roba-y-gana']);
  reload(s);
 });

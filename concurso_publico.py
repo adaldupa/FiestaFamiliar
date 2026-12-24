@@ -1,4 +1,4 @@
-from closure_public import validate_closure, validate_duel_movement, public_closure, scheduled
+from closure_public import validate_closure, validate_duel_movement, public_closure, scheduled, reward_pending
 """Proyección independiente de fase 2A. No importar código de cliente ni copiar secretos."""
 import math
 from round_lifecycle import engine_for, lifecycle_at, screen_at, eligible, public_result, validate_modern
@@ -131,6 +131,8 @@ def contest_public_snapshot(c):
         completed = {r['game']['id'] for r in e['rounds'] if r['status'] == 'completed' or r['attempts']}
         exhausted = any(g['id'] != 'roba-y-gana' for g in e['selectedGames']) and not any(g['id'] != 'roba-y-gana' and (g['id'] not in completed or any(x['gameId'] == g['id'] and not x['usedBy'] for x in e['replays'])) for g in available)
         if scheduled(e) or any(g.get('manualRevision') == 1 for g in e['selectedGames']) and exhausted: available = [g for g in available if g['id'] == 'roba-y-gana']
+        elif reward_pending(e):
+            available = [g for g in available if g['id'] != 'roba-y-gana']
     turn = next((t for t in r['turns'] if t['teamId'] == r['currentTeamId']), None) if r else None
     hidden = r and r['game']['representativesBefore'] and not r['representativesConfirmed']
     game = r['game'] if r and not hidden else None
@@ -145,7 +147,7 @@ def contest_public_snapshot(c):
         expected = 2160 + (360-(index+.5)*360/len(d['ids'])) % 360
         if abs(rotation-expected) > 1e-8:
             raise ValueError('La animación no corresponde al juego seleccionado.')
-        wheel = {'candidates': [{'id': text(gid, 120), 'title': text(choices[gid])} for gid in d['ids']], 'selectedId': text(d['selectedId'], 120), 'selectedIndex': index, 'rotation': rotation, 'startedAt': finite(d['startedAt']), 'duration': integer(d['duration'], 0, 2400)}
+        wheel = {'candidates': [{'id': text(gid, 120), 'title': text(choices[gid])} for gid in d['ids']], 'selectedId': text(d['selectedId'], 120), 'selectedIndex': index, 'rotation': rotation, 'startedAt': finite(d['startedAt']), 'duration': integer(d['duration'], 0, 5000)}
     dto = {'schemaVersion': 1, 'eventId': e['id'], 'eventName': text(e['name'], 120), 'status': e['status'], 'phase': e['phase'], 'roundNumber': r['number'] if r else len(rounds), 'availableCount': len(available), 'teams': ranked,
             'activeTeamId': turn['teamId'] if turn else None, 'timer': None if hidden else public_timer(r['full']['clock']) if r and 'full' in r else public_timer(turn['timer']) if turn else None, 'wheel': wheel, 'game': public_game(game, modern) if game else None}
     if modern:

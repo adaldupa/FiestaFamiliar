@@ -49,7 +49,7 @@
 .round-console form{padding:12px 0;border-bottom:0;gap:12px}
 .round-console #contest-draw{display:flex;align-items:end;gap:18px}
 #contest-draw label{flex:1}
-#contest-draw button{scroll-margin-bottom:14vh}
+#contest-draw button,#contest-reveal{scroll-margin-bottom:14vh}
 #contest-reps{grid-template-columns:1fr 1fr}
 #contest-reps>label:nth-last-of-type(1),#contest-reps>button{grid-column:1/-1}
 #contest-outcome{border:1px solid #b5a38355;padding:16px;border-radius:8px}

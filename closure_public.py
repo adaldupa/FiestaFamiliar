@@ -22,9 +22,15 @@ def signature(e):
     return json.dumps([[m['id'], m['status'], m['amount']] for m in e['ledger']], separators=(',', ':'), ensure_ascii=False)
 
 
+def reward_pending(e):
+    return (any(g['id'] == 'roba-y-gana' and g.get('manualRevision') == 1 for g in e['selectedGames'])
+            and any(g['id'] != 'roba-y-gana' for g in e['selectedGames'])
+            and sum(r['status'] == 'completed' and r['game']['id'] != 'roba-y-gana' for r in e['rounds']) < 3)
+
+
 def scheduled(e):
     rule = e['settings'].get('repeat')
-    if not rule or not rule['enabled'] or e['phase'] not in ['teams_confirmed', 'next_round'] or not any(g['id'] == 'roba-y-gana' for g in e['selectedGames']):
+    if reward_pending(e) or not rule or not rule['enabled'] or e['phase'] not in ['teams_confirmed', 'next_round'] or not any(g['id'] == 'roba-y-gana' for g in e['selectedGames']):
         return False
     values = sorted(scores(e).values(), reverse=True)
     last = next((i for i in reversed(range(len(e['rounds']))) if e['rounds'][i]['game']['id'] == 'roba-y-gana'), -1)

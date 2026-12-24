@@ -217,3 +217,57 @@ test('Inicio por Wi-Fi: la reunión creada desde el celular se conserva al recar
   assert.deepEqual((await session()).state.contest.events,saved.contest.events);
  }finally{await phone.close();lan.process.kill();fs.rmSync(lan.dir,{recursive:true,force:true});}
 });
+
+test('Ruleta por Wi-Fi: giro visible en celular y TV con el mismo resultado',async()=>{
+ const lan=await startServer(true);
+ const phone=await browser.newContext({viewport:{width:360,height:740}});
+ const display=await browser.newContext({viewport:{width:1280,height:720}});
+ try{
+  const code=fs.readFileSync(path.join(lan.dir,'control.key'),'utf8').trim();
+  const url=lan.url.replace('127.0.0.1','127.0.0.2');
+  const headers={Authorization:'Bearer '+code};
+  const write=await phone.request.post(url+'/api/session',{headers,data:{revision:0,state:fixture}});
+  assert.equal(write.status(),200);
+  const page=await phone.newPage(),tv=await display.newPage(),failures=[];
+  for(const p of [page,tv])p.on('pageerror',e=>failures.push(e.message));
+  await page.goto(url+'/index.html#control='+code);
+  await page.locator('#contest-create [name="approved"]').check();
+  await page.getByRole('button',{name:'Iniciar concurso →'}).click();
+  await phase(page,'teams_confirmed');
+  await tv.goto(lan.url+'/publico.html');
+  await tv.locator('.screen-waiting').waitFor();
+  assert.equal(await page.locator('#host-wheel .wheel-label').count(),11);
+  assert.doesNotMatch(await page.locator('#host-wheel').innerText(),/Roba y Gana/i);
+  // Medir transformaciones reales desde antes del clic, incluida la espera de red.
+  for(const p of [page,tv])await p.evaluate(()=>{
+   window.framesSeen=new Set();
+   const sample=()=>{
+    const wheel=document.querySelector('#host-wheel:has(+ #contest-reveal) .labelled-wheel,.screen-wheel .labelled-wheel');
+    if(wheel){
+     const rect=wheel.getBoundingClientRect();
+     if(rect.bottom>0&&rect.top<innerHeight)framesSeen.add(getComputedStyle(wheel).transform);
+    }
+    requestAnimationFrame(sample);
+   };
+   sample();
+  });
+  await page.locator('#contest-draw button').click();
+  await phase(page,'selecting_game');
+  const draw=(await state(page)).contest.events[0].rounds[0].draw;
+  assert.equal(draw.duration,5000);
+  assert.ok(!draw.ids.includes('roba-y-gana'));
+  await page.locator('#contest-reveal:enabled').waitFor({timeout:15000});
+  await tv.getByText('Minijuego seleccionado',{exact:true}).waitFor({timeout:15000});
+  for(const p of [page,tv]){
+   const frames=await p.evaluate(()=>framesSeen.size);
+   assert.ok(frames>10,'Transformaciones distintas en pantalla: '+frames);
+   const final=await p.locator('.labelled-wheel').evaluate(w=>parseFloat(w.style.getPropertyValue('--rotation')));
+   assert.equal(final,draw.rotation);
+  }
+  await page.locator('#contest-reveal').click();
+  await phase(page,'game_selected');
+  await tv.locator('.screen-selected').waitFor();
+  assert.equal((await state(page)).contest.events[0].rounds.length,1);
+  assert.deepEqual(failures,[]);
+ }finally{await phone.close();await display.close();lan.process.kill();fs.rmSync(lan.dir,{recursive:true,force:true});}
+});
