@@ -10,10 +10,12 @@ Para un ensayo independiente puedes usar `python3 servidor_local.py --port 8093 
 
 ## Recorrido verificable
 
-1. En Inicio continúa el evento abierto, o revisa Participantes y confirma equipos en Equipos antes de crear una nueva reunión.
-2. En Nueva reunión selecciona fichas y versiones de la Biblioteca existente, acepta la configuración y crea el evento. Roba y Gana permanece incluido. En Concurso también puedes configurar los juegos entre rondas.
-3. Desde Concurso pulsa el botón del formulario de sorteo. La semilla es opcional para ensayos reproducibles. La TV anima los mismos candidatos y el mismo resultado guardado. Pulsar dos veces no crea otra ronda.
-4. Durante el giro recarga conductor y TV: se conserva la ronda y el juego. Revela el resultado con el control del conductor.
+[Inicio en el celular](evidencia/navegacion/inicio-equipos-listos.png) · [Primera ruleta](evidencia/navegacion/inicio-primera-ruleta.png)
+
+1. Si ves **Continuar sesión**, pulsa ese botón para retomar la partida. Si aún faltan equipos, revisa **Participantes** y confírmalos en **Equipos**.
+2. Cuando veas **Listos para iniciar**, marca **Acepto las reglas del concurso** y pulsa **Iniciar concurso** desde **Inicio** o **Concurso**. Si deseas cambiar la selección, abre antes **Personalizar nombre, juegos y reglas**. Roba y Gana permanece incluido.
+3. Pulsa **Girar ruleta**. Puedes dejar la semilla tal como está. La TV muestra el mismo sorteo y el resultado se guarda una sola vez.
+4. Cuando termine el giro, pulsa **Revelar resultado**. Si recargas el conductor o la TV, se conserva la ronda.
 5. Pulsa Presentar instrucciones, confirma representantes (o hazlo antes de revelar si así configuraste el evento) y revisa materiales y pasos públicos. La TV recibe únicamente información pública.
 6. Si aparece **Motor pendiente de integración**, avanza hasta la preparación y su estado de ejecución pendiente. No hay captura de resultados ni puntos para esa dinámica. Recarga ambas pantallas: conservan el estado.
 7. Para continuar sin jugar ese motor, usa el cierre sin resultados. Requiere confirmación explícita y motivo. El historial conserva el cierre; no registra ceros ficticios ni aplica puntos. Luego pasa a Siguiente ronda.

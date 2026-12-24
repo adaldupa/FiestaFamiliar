@@ -57,7 +57,7 @@ Desde esta carpeta, con Python 3:
 python3 servidor_local.py --port 8092 --data-dir .datos-locales-demo-fase2
 ```
 
-Abre `http://127.0.0.1:8092/index.html`. Importa `evidencia/sesion-demo-exportada.json` (17 personas ficticias y equipos confirmados), confirma la restauración desde **Inicio → Importar sesión**. En **Inicio → Nueva reunión** crea el evento; el panel abrirá **Concurso**. Sigue [GUIA_CONDUCTOR.md](GUIA_CONDUCTOR.md): aceptar la propuesta al crear el evento, sortear actor, representantes, reglas, turnos, reloj, revisión y confirmación. Con un acierto se proponen 100 puntos. Puedes deshacer/corregir con motivo y comprobar el historial. En la TV abre el enlace público que imprime la terminal. El puerto y la carpeta separados conservan tu partida estable.
+Abre `http://127.0.0.1:8092/index.html`. Importa `evidencia/sesion-demo-exportada.json` (17 personas ficticias y equipos confirmados), confirma la restauración desde **Inicio → Importar sesión**. En **Inicio** marca **Acepto las reglas del concurso** y pulsa **Iniciar concurso**. Se abrirá **Concurso**. Pulsa **Girar ruleta** y, cuando se detenga, **Revelar resultado**. Sigue la [guía del concurso](GUIA_CONCURSO.md) para preparar el reto y confirmar los puntos. Puedes deshacer/corregir con motivo y comprobar el historial. En la TV abre el enlace público que imprime la terminal. El puerto y la carpeta separados conservan tu partida estable.
 
 Para obtener esta entrega desde GitHub:
 

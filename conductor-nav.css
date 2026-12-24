@@ -49,6 +49,7 @@
 .round-console form{padding:12px 0;border-bottom:0;gap:12px}
 .round-console #contest-draw{display:flex;align-items:end;gap:18px}
 #contest-draw label{flex:1}
+#contest-draw button{scroll-margin-bottom:14vh}
 #contest-reps{grid-template-columns:1fr 1fr}
 #contest-reps>label:nth-last-of-type(1),#contest-reps>button{grid-column:1/-1}
 #contest-outcome{border:1px solid #b5a38355;padding:16px;border-radius:8px}
@@ -72,6 +73,7 @@
  .app-shell{padding:0 12px}
  #contest-create,#contest-reps{grid-template-columns:1fr}
  #event-selection,.round-console #contest-draw{display:grid;gap:12px}
+ .round-console #contest-draw:not(:has([name="extraReward"])) button{order:-1}
  .team-steps{display:grid;grid-template-columns:1fr;gap:6px}
  .team-steps button{min-height:44px;justify-content:flex-start}
  .event-strip{align-items:flex-start}
@@ -92,3 +94,13 @@
 }
 
 .conductor-workspace .contest-host .secret-card summary{color:#241a10}
+
+/* Los equipos confirmados pueden pasar a la ruleta sin abrir las opciones. */
+#contest-create.quick-start{grid-template-columns:minmax(0,1fr);padding:0;gap:12px}
+.quick-start h2,.quick-start p,.quick-start .check{margin:0}
+.quick-start .check{min-height:44px;cursor:pointer}
+.quick-start .check input{flex-shrink:0}
+.quick-start>button{min-height:52px;font-size:18px}
+.quick-start .new-meeting{margin:4px 0 0;padding-top:6px}
+.meeting-options{display:grid;gap:16px;min-width:0}
+.meeting-options fieldset{min-width:0}

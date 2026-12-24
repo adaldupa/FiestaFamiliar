@@ -153,3 +153,67 @@ test('QR del conductor: el enlace abre la sesión sin emparejamiento local y se 
   }
  }finally{await phone.close();lan.process.kill();fs.rmSync(lan.dir,{recursive:true,force:true});}
 });
+
+test('Inicio móvil: equipos confirmados pasan a la ruleta desde Inicio o Concurso',async()=>{
+ const {context,page}=await fresh({width:360,height:740});
+ try{
+  const initial=await state(page);
+  assert.ok(initial.confirmed);
+  const start=page.getByRole('button',{name:'Iniciar concurso →'});
+  await start.waitFor({timeout:5000});
+  await shot(page,'inicio-equipos-listos');
+  assert.equal(await page.locator('#contest-create').count(),1);
+  assert.equal(await page.getByText('Preparar participantes →').count(),0);
+  assert.ok((await start.boundingBox()).y+(await start.boundingBox()).height<=740);
+  await start.click();
+  assert.equal((await state(page)).contest.events.length,0);
+  await page.locator('#contest-create [name="approved"]').check();
+  await go(page,'concurso');
+  assert.ok(await page.locator('#contest-create [name="approved"]').isChecked());
+  assert.deepEqual(await state(page),initial);
+  await start.click();
+  await phase(page,'teams_confirmed');
+  const created=await state(page);
+  assert.equal(created.contest.events.length,1);
+  assert.deepEqual(created.contest.events[0].teams.map(t=>t.members),initial.result.teams.map(t=>t.members));
+  const spin=page.locator('#contest-draw button');
+  await shot(page,'inicio-primera-ruleta');
+  const box=await spin.boundingBox();
+  assert.ok(box.y>170&&box.y+box.height<=740);
+  await go(page,'inicio');
+  await page.getByRole('button',{name:'Continuar sesión →'}).click();
+  await spin.click();
+  await phase(page,'selecting_game');
+  const played=await state(page);
+  assert.equal(played.contest.events.length,1);
+  assert.equal(played.contest.events[0].rounds.length,1);
+ }finally{await context.close();}
+});
+
+test('Inicio por Wi-Fi: la reunión creada desde el celular se conserva al recargar',async()=>{
+ const lan=await startServer(true);
+ const phone=await browser.newContext({viewport:{width:390,height:844}});
+ try{
+  const code=fs.readFileSync(path.join(lan.dir,'control.key'),'utf8').trim();
+  const url=lan.url.replace('127.0.0.1','127.0.0.2');
+  const headers={Authorization:'Bearer '+code};
+  const session=async()=>phone.request.get(url+'/api/session',{headers}).then(r=>r.json());
+  const {revision}=await session();
+  const write=await phone.request.post(url+'/api/session',{headers,data:{revision,state:fixture}});
+  assert.equal(write.status(),200);
+  const page=await phone.newPage();
+  await page.goto(url+'/index.html#control='+code);
+  await page.locator('#contest-create [name="approved"]').check();
+  await page.getByRole('button',{name:'Iniciar concurso →'}).click();
+  await phase(page,'teams_confirmed');
+  const saved=(await session()).state;
+  assert.equal(saved.contest.events.length,1);
+  assert.deepEqual(saved.contest.events[0].teams.map(t=>t.members),fixture.result.teams.map(t=>t.members));
+  await page.reload();
+  await page.locator('#contest-draw button').waitFor();
+  await go(page,'inicio');
+  assert.equal(await page.locator('#contest-create').count(),0);
+  await page.getByRole('button',{name:'Continuar sesión →'}).click();
+  assert.deepEqual((await session()).state.contest.events,saved.contest.events);
+ }finally{await phone.close();lan.process.kill();fs.rmSync(lan.dir,{recursive:true,force:true});}
+});

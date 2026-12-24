@@ -15,6 +15,10 @@ export function changeNavigation(view,{section=view.section,step=view.step},stor
 export function renderNavigation(view){return `<nav class="section-nav" aria-label="Secciones del conductor">${SECTIONS.map(([id,label],i)=>`<button type="button" data-section="${id}" aria-controls="section-${id}" ${view.section===id?'aria-current="page"':''}><span aria-hidden="true">0${i+1}</span>${label}</button>`).join('')}</nav>`;}
 export function renderTeamSteps(view){return `<nav class="team-steps" aria-label="Pasos de equipos">${TEAM_STEPS.map(([id,label])=>`<button type="button" data-team-step="${id}" aria-controls="team-${id}" ${view.step===id?'aria-current="step"':''}>${label}</button>`).join('')}</nav>`;}
 export function applyNavigation(root,view,{focus=false}={}){
+ // Inicio y Concurso comparten el mismo formulario para conservar el borrador.
+ const slot=root.querySelector(`[data-section-panel="${view.section}"] [data-start-slot]`);
+ const start=root.querySelector('[data-start-slot] > .home-welcome');
+ if(slot&&start&&start.parentElement!==slot)slot.append(start);
  for(const panel of root.querySelectorAll('[data-section-panel]'))panel.hidden=panel.dataset.sectionPanel!==view.section;
  for(const panel of root.querySelectorAll('[data-team-panel]'))panel.hidden=panel.dataset.teamPanel!==view.step;
  for(const button of root.querySelectorAll('.section-nav [data-section]')){
