@@ -13,10 +13,22 @@ export function applyGloveTurns(g){
  g.privateInstructions='Registra la finalización solo si la caja está bien envuelta. En otro caso, finaliza el turno sin completar.';
  for(const m of g.materials)if(m.name==='Guantes de cocina')m.unit='par compartido';
 }
+export function applyTowerRules(g){
+ if(g.id!=='torre-traicionera'||g.executionVersion!==1||String(g.approvedCatalogRevision).endsWith(':codos'))return;
+ g.approvedCatalogRevision+=':codos';
+ g.description='Construye una pirámide de seis vasos usando solo los codos.';
+ g.publicRules='Usa solo los codos para formar una pirámide estable de seis vasos (3, 2 y 1). No uses manos ni dedos para sujetar, empujar o acomodar los vasos.';
+ g.steps=['Coloca tres vasos en la base, dos encima y uno arriba.',
+  'Todos empiezan a la vez. El conductor valida cada torre en pie en un máximo de 90 segundos.',
+  'Gana el menor tiempo. Se reparten 100, 75, 50 y 25 puntos. Los empates comparten puesto. Sin completar, 0 puntos.'];
+ g.preparation='Prepara seis vasos por equipo sobre una mesa estable.';
+ g.privateInstructions='Registra la finalización solo si la pirámide queda en pie y se ha construido exclusivamente con los codos.';
+}
 export function manualCatalog(catalog){
  const c=JSON.parse(JSON.stringify(catalog));
  for(const g of c.games){
   applyGloveTurns(g);
+  applyTowerRules(g);
   if(!['actor','tararea','roba-y-gana','hazme-sonido','palabras-prohibidas'].includes(g.id))continue;
   g.approvedCatalogRevision=String(g.approvedCatalogRevision)+':manual-20261120';g.manualRevision=1;
   if(['actor','tararea'].includes(g.id)){

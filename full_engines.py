@@ -120,6 +120,17 @@ def public_full(r, phase=None):
             'progress': [] if r['game']['id'] == 'manos-mantequilla' else [{'teamId': t['teamId'], 'hits': t.get('bounces', 0) if r['game']['id'] == 'rebote-imposible' else None, 'completed': f['results'].get(t['teamId'], {}).get('completed') is True} for t in r['turns']],
             'rewards': [dict(index=i, kind=c['kind'], amount=c['amount'], teamId=next((tid for tid, index in f['choices'].items() if index == i), None), challenge=f['challenges'][challenge_index(c)] if c['kind'] == 'challenge' else None) for i, c in enumerate(f['rewardCards'])] if f['revealed'] else None}
 
+    if f['revealed'] and f.get('rewardPolicy') and 'choiceOrder' in f:
+        available = dict(f['rewardSnapshot']['balances'])
+        for turn in r['turns']:
+            tid = turn['teamId']
+            if tid not in f['choices']: continue
+            reward = public['rewards'][f['choices'][tid]]
+            if reward['kind'] != 'steal': continue
+            source = f['rewardSnapshot']['targets'][tid]
+            amount = min(reward['amount'], available[source])
+            available[source] -= amount
+            reward['transfer'] = {'from': source, 'amount': amount}
     if 'choiceOrder' in f:
         public['selection'] = {'order': list(f['choiceOrder']), 'activeTeamId': None if f['revealed'] else next((tid for tid in f['choiceOrder'] if tid not in f['choices']), None), 'cards': [{'index': i, 'teamId': next((tid for tid, index in f['choices'].items() if index == i), None)} for i in range(6)]}
     if card:

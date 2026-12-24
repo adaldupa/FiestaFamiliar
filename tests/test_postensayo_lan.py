@@ -44,3 +44,28 @@ class PostensayoLAN(unittest.TestCase):
         bad['contest']['events'][0]['rounds'][-1]['full']['simultaneous'] = False
         self.assertEqual(self.request('POST', '/api/session', {'state': bad, 'revision': 1}, True)[0], 400)
         self.assertEqual(self.server.store.read(), before)
+
+    def test_revealed_transfers_use_prior_balance_and_survive_restart(self):
+        script = """
+        import {revised,playRevised,openRevised} from './tests/postensayo-fixtures.js';
+        import {startTimer} from './src/contest-core.js';
+        import {fullAction} from './src/full-engines.js';
+        const s=revised(),tower=playRevised(s,'torre-traicionera');
+        const r=openRevised(s,'roba-y-gana'),f=r.full;
+        startTimer(s,10000);
+        for(const [i,slot] of ['stealA','giftA','giftB','stealB'].entries())
+          fullAction(s,'choose',{teamId:f.choiceOrder[i],index:f.rewardCards.findIndex(c=>c.slot===slot)},11000);
+        console.log(JSON.stringify(s));
+        fullAction(s,'reveal',{},12000);
+        console.log(JSON.stringify(s));
+        """
+        states = subprocess.check_output(['node', '--input-type=module', '-e', script], cwd=ROOT)
+        hidden, revealed = map(json.loads, states.splitlines())
+        self.assertIsNone(lan.public_snapshot(hidden)['contest']['execution']['rewards'])
+        self.assertEqual(self.request('POST', '/api/session', {'state': revealed, 'revision': 0}, True)[0], 200)
+        store = lan.Store(self.tmp.name)
+        self.assertEqual(store.read()['state'], revealed)
+        public = store.read(public=True)['snapshot']['contest']
+        transfers = {c['teamId']: c['transfer'] for c in public['execution']['rewards'] if 'transfer' in c}
+        self.assertEqual(transfers, {'t1': {'from': 't2', 'amount': 50}, 't4': {'from': 't1', 'amount': 25}})
+        self.assertNotIn('rewardSnapshot', json.dumps(public))

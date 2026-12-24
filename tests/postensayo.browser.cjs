@@ -6,3 +6,39 @@ async function setup(game){const context=await browser.newContext({viewport:{wid
 for(const game of ['actor','tararea'])test('turno independiente y privacidad en navegador: '+game,async()=>{const {context,page,tv}=await setup(game);assert.equal(await page.locator('[data-full="complete"]').count(),1);assert.equal(await page.locator('.turn-overview article').count(),4);const secrets=await page.locator('.secret-card strong').allTextContents();for(const text of secrets)assert.ok(!(await tv.locator('body').innerText()).includes(text));await page.locator('[data-full="complete"]').click();await page.locator('[data-full="start"]').waitFor();await page.locator('[data-full="start"]').click();await page.locator('.host-live-toolbar').scrollIntoViewIfNeeded();const clock=await page.locator('#full-clock').boundingBox();assert.ok(clock.y>=0&&clock.y+clock.height<=900);await page.screenshot({path:`${evidence}/${game}-conductor.png`});await tv.screenshot({path:`${evidence}/${game}-tv.png`});await context.close();});
 for(const game of ['palabras-prohibidas','hazme-sonido'])test('tarjeta pública y cambio sincronizado: '+game,async()=>{const {context,page,tv}=await setup(game);await tv.locator('.tv-team-card').waitFor();const old=await tv.locator('.tv-team-card').getAttribute('data-card-id');if(game==='palabras-prohibidas')assert.equal(await tv.locator('.tv-team-card li').count(),3);await page.locator('[data-full="correct"]').click();await tv.locator(`[data-card-id="${old}"]`).waitFor({state:'detached'});await tv.screenshot({path:`${evidence}/${game}-tv.png`});await context.close();});
 test('Roba seis tarjetas y resultados agrupados',async()=>{const {context,page,tv}=await setup('roba-y-gana');await tv.locator('.reward-tile.facedown').first().waitFor();assert.equal(await tv.locator('.reward-tile.facedown').count(),6);for(let i=0;i<4;i++)await page.locator(`[data-full="choose"][data-index="${i}"]`).click();await page.locator('[data-full="reveal"]').click();await page.locator('dialog[open] button').last().click();await tv.locator('.reward-tile.revealed').first().waitFor();assert.equal(await tv.locator('.reward-tile.revealed').count(),6);await page.screenshot({path:`${evidence}/roba-conductor.png`});await tv.screenshot({path:`${evidence}/roba-tv.png`});await context.close();});
+
+test('Ensayo físico: reglas de codos y transferencia visible solo al revelar',async()=>{
+ const context=await browser.newContext({viewport:{width:1440,height:900}});
+ try{
+  const page=await context.newPage(),s=fixtures.revised();
+  fixtures.playRevised(s,'torre-traicionera');
+  const r=fixtures.openRevised(s,'roba-y-gana');
+  await page.goto(url+'/index.html');
+  await page.waitForSelector('.section-nav');
+  await page.evaluate(({k,s})=>localStorage.setItem(k,JSON.stringify(s)),{k:KEY,s});
+  await page.reload();
+  await page.locator('.section-nav [data-section="concurso"]').click();
+  await page.locator('[data-full="start"]').click();
+  const tv=await context.newPage();
+  await tv.goto(url+'/publico.html');
+  await tv.locator('.reward-tile.facedown').first().waitFor();
+  for(const slot of ['giftB','stealA','giftA','stealB']){
+   const index=r.full.rewardCards.findIndex(c=>c.slot===slot);
+   await page.locator(`[data-full="choose"][data-index="${index}"]`).click();
+  }
+  assert.ok(!(await tv.locator('body').innerText()).includes('pierde'));
+  await page.locator('[data-full="reveal"]').click();
+  await page.locator('#confirmation button[value="ok"]').click();
+  const teams=C.activeEvent(s).teams;
+  for(const [i,n] of [[1,50],[3,25]]){
+   const tile=tv.locator('.reward-tile.revealed').filter({hasText:teams[i].name});
+   await tile.getByText(`Gana +${n} puntos · ${teams[0].name} pierde ${n}`).waitFor();
+  }
+ }finally{await context.close();}
+ const {context:ctx,page:host,tv}=await setup('torre-traicionera');
+ try{
+  assert.match(await host.locator('#concurso details').first().textContent(),/solo los codos/);
+  assert.match(await tv.locator('.challenge-rule').innerText(),/No uses manos ni dedos/);
+  assert.equal(await host.locator('[data-full="complete"]').count(),4);
+ }finally{await ctx.close();}
+});

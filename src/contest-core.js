@@ -1,6 +1,6 @@
 import {displayedGame} from './presentation-copy.js';
 import {enableClosure,scheduledReward,representativeBefore,consumeSelections,validateClosure,validateDuelMovement,publicClosure,beginAwards} from './closure-core.js';
-import {applyGloveTurns} from './manual-rules.js';
+import {applyGloveTurns,applyTowerRules} from './manual-rules.js';
 import {isFull,initFull,prepareFull,fullAction,validateFull,publicFull,calculateFull,left} from './full-engines.js';
 import {engineFor,isOperational,lifecycleAt,screenAt,publicRoundResult} from './round-engine.js';
 import {clone,isText,validateGame,validateLibrary} from './game-model.js';
@@ -52,8 +52,9 @@ const idleTimer=seconds=>({durationMs:seconds*1000,remainingMs:seconds*1000,dead
 export function drawGame(s,seed,now=Date.now(),{extraReward=false}={}){
  const e=eventReady(s);atPhase(e,[PHASE.TEAMS,PHASE.NEXT]);need(isText(seed,200),'Introduce una semilla de sorteo.');if(e.selectedGames.some(g=>g.manualRevision===1)&&ordinaryGamesExhausted(s))need(extraReward===true,'Concluyeron los juegos ordinarios. Finaliza el concurso o autoriza una ronda adicional de Roba y Gana.');if(e.settings.lifecycleVersion===1)includePermanent(e,s.contest.library);const scheduled=scheduledReward(e);const pool=eligibleGames(s);need(pool.length,'Se agotaron los minijuegos disponibles. Reintroduce uno omitido o autoriza expresamente una repetición.');const random=seeded(`${seed}:juego`),index=Math.floor(random()*pool.length),g=clone(pool[index]),suggested=suggestRepresentatives(e,seed),duelSelections=clone(e.duel?.pending||{}),reps=consumeSelections(e,suggested),secretOrder=shuffled(g.secrets.map((_,i)=>i),seeded(`${seed}:tarjetas`));
  // Actualiza solo la copia del nuevo sorteo en partidas guardadas.
- if(g.id==='manos-mantequilla'&&e.settings.lifecycleVersion===1){
+ if(['manos-mantequilla','torre-traicionera'].includes(g.id)&&e.settings.lifecycleVersion===1){
   applyGloveTurns(g);
+  applyTowerRules(g);
   if(!e.ruleSnapshots.some(v=>JSON.stringify(v)===JSON.stringify(g)))e.ruleSnapshots.push(clone(g));
  }
  if(e.settings.closureVersion===1)g.representativesBefore=representativeBefore(e,g);

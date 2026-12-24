@@ -84,7 +84,25 @@ export function calculateFull(e,r){
  for(const t of e.teams){const v=values[t.id],rank=v===undefined?null:1+Object.values(values).filter(x=>x<v).length;rows[t.id]=rank===null?0:(r.game.scoring.positions||[100,75,50,25])[rank-1];}return rows;
 }
 function applyCalculated(e,r){const points=calculateFull(e,r);for(const t of r.turns){t.timer.status='finished';t.timer.deadline=null;t.outcome={success:points[t.teamId]>0,participated:t.representativeId!==null,points:points[t.teamId],manual:true,reason:'Resultado calculado con las reglas definitivas'};}}
-export function publicFull(r,phase=null){const f=r.full;if(!f)return null;const card=phase==='timer_active'&&f.clock.status==='running'&&teamCardAllowed(r.game)&&r.currentTeamId?f.cards[r.currentTeamId]:null;return {...(f.choiceOrder?{selection:{order:[...f.choiceOrder],activeTeamId:f.revealed?null:f.choiceOrder.find(tid=>!Object.hasOwn(f.choices,tid))||null,cards:Array.from({length:6},(_,index)=>({index,teamId:Object.keys(f.choices).find(tid=>f.choices[tid]===index)||null}))}}:{}),...(card?{publicCard:{teamId:r.currentTeamId,id:card.id,text:card.target||card.text,...(r.game.id==='palabras-prohibidas'?{forbidden:[...card.forbidden]}:{})}}:{}),simultaneous:f.simultaneous,unlimited:r.game.unlimited===true,progress:r.game.id==='manos-mantequilla'?[]:r.turns.map(t=>({teamId:t.teamId,hits:r.game.id==='rebote-imposible'?t.bounces||0:null,completed:f.results[t.teamId]?.completed===true})),rewards:f.revealed?f.rewardCards.map((c,index)=>({index,kind:c.kind,amount:c.amount,teamId:Object.keys(f.choices).find(t=>f.choices[t]===index)||null,challenge:c.kind==='challenge'?f.challenges[challengeIndex(c)]:null})):null};}
+// El importe de la tarjeta es un máximo. Publica solo el movimiento previsto
+// tras revelar, con el saldo previo y el orden de equipos del motor.
+function revealedRewards(r){
+ const f=r.full;
+ if(!f.revealed)return null;
+ const cards=f.rewardCards.map((c,index)=>({index,kind:c.kind,amount:c.amount,teamId:Object.keys(f.choices).find(t=>f.choices[t]===index)||null,challenge:c.kind==='challenge'?f.challenges[challengeIndex(c)]:null}));
+ if(f.choiceOrder&&f.rewardPolicy){
+  const available={...f.rewardSnapshot.balances};
+  for(const {teamId} of r.turns){
+   const card=cards[f.choices[teamId]];
+   if(card?.kind!=='steal')continue;
+   const from=f.rewardSnapshot.targets[teamId],amount=Math.min(card.amount,available[from]);
+   available[from]-=amount;
+   card.transfer={from,amount};
+  }
+ }
+ return cards;
+}
+export function publicFull(r,phase=null){const f=r.full;if(!f)return null;const card=phase==='timer_active'&&f.clock.status==='running'&&teamCardAllowed(r.game)&&r.currentTeamId?f.cards[r.currentTeamId]:null;return {...(f.choiceOrder?{selection:{order:[...f.choiceOrder],activeTeamId:f.revealed?null:f.choiceOrder.find(tid=>!Object.hasOwn(f.choices,tid))||null,cards:Array.from({length:6},(_,index)=>({index,teamId:Object.keys(f.choices).find(tid=>f.choices[tid]===index)||null}))}}:{}),...(card?{publicCard:{teamId:r.currentTeamId,id:card.id,text:card.target||card.text,...(r.game.id==='palabras-prohibidas'?{forbidden:[...card.forbidden]}:{})}}:{}),simultaneous:f.simultaneous,unlimited:r.game.unlimited===true,progress:r.game.id==='manos-mantequilla'?[]:r.turns.map(t=>({teamId:t.teamId,hits:r.game.id==='rebote-imposible'?t.bounces||0:null,completed:f.results[t.teamId]?.completed===true})),rewards:revealedRewards(r)};}
 export function validateFull(e,r){
  const f=r.full;need(isFull(r.game)&&f?.version===1&&f.mode===r.game.scoring.mode&&typeof f.simultaneous==='boolean','Motor definitivo inválido.');
  if(f.manualRevision!==undefined)need(f.manualRevision===1&&r.game.manualRevision===1&&f.simultaneous===(r.game.executionMode==='simultaneous'),'Modalidad de ejecución alterada.');
