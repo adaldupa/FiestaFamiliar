@@ -4,6 +4,7 @@ import io
 import json
 import socket
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -68,3 +69,62 @@ class InicioWindowsTests(unittest.TestCase):
             self.assertIn(clause, ps)
         self.assertNotIn('Set-NetFirewallProfile', ps)
         self.assertNotIn('Set-MpPreference', ps)
+
+    def test_qr_fragment_and_white_margin_without_network(self):
+        from qr_conductor import control_url, qr_ppm
+        from urllib.parse import urlsplit, parse_qs
+        code = '1234+token&abc'
+        url = control_url('192.168.1.40', 8080, code)
+        self.assertEqual(url.split('#')[0], 'http://192.168.1.40:8080/index.html')
+        self.assertEqual(parse_qs(urlsplit(url).fragment), {'control': [code]})
+        with patch.object(socket, 'socket', side_effect=AssertionError('No acceder a la red')):
+            fmt, size, maximum, pixels = qr_ppm(url).split(b'\n', 3)
+        self.assertEqual((fmt, maximum), (b'P6', b'255'))
+        width, height = map(int, size.split())
+        self.assertEqual(width, height)
+        self.assertEqual(len(pixels), width * height * 3)
+        self.assertIn(b'\x00\x00\x00', pixels)
+        for y in range(height):
+            row = pixels[y*width*3:(y+1)*width*3]
+            if y < 4 or y >= height-4:
+                self.assertEqual(row, b'\xff' * width * 3)
+            else:
+                self.assertEqual(row[:12] + row[-12:], b'\xff' * 24)
+
+    def test_private_qr_unavailable_keeps_manual_access(self):
+        output = io.StringIO()
+        with patch('qr_conductor.show_qr', side_effect=ImportError('sin Tk')) as show, contextlib.redirect_stdout(output):
+            start.private_qr([], 8080, 'demo-secret')
+            show.assert_not_called()
+            start.private_qr(['10.0.0.2'], 8080, 'demo-secret')
+            show.assert_called_once()
+        self.assertIn('QR no disponible', output.getvalue())
+        self.assertNotIn('demo-secret', output.getvalue())
+
+    def test_qr_window_uses_running_server_and_closing_does_not_stop_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            server = lan.make_server('127.0.0.1', 0, tmp, '192.168.1.20')
+            ips = ['192.168.1.20', '10.0.0.3']
+            opened = []
+            class ServerThread(threading.Thread):
+                def join(self, timeout=None):
+                    if self.is_alive() and not getattr(self, 'checked', False):
+                        self.checked = True
+                        start.check_http(server.server_port)
+                        raise KeyboardInterrupt
+                    return super().join(timeout)
+
+            with patch.object(lan, 'make_server', return_value=server), \
+                    patch.object(start, 'local_addresses', return_value=ips), \
+                    patch('qr_conductor.show_qr') as show, \
+                    patch.object(start, 'threading', Thread=ServerThread), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                start.run(open_browser=opened.append)
+            show.assert_called_once_with(ips, server.server_port, server.store.code)
+            self.assertEqual(opened, [f'http://127.0.0.1:{server.server_port}/publico.html'])
+            self.assertEqual(lan.Store(tmp).code, server.store.code)
+
+    def test_wifi_address_remains_available_without_local_dns(self):
+        with patch.object(lan, 'lan_ip', return_value='192.168.1.50'), \
+                patch.object(socket, 'getaddrinfo', side_effect=socket.gaierror()):
+            self.assertEqual(start.local_addresses(), ['192.168.1.50'])

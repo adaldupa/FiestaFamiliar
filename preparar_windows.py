@@ -1,5 +1,6 @@
 """Inicio asistido: mismo servidor y datos existentes, sin dependencias adicionales."""
 import sys
+import ipaddress
 import socket
 import threading
 import urllib.request
@@ -25,8 +26,13 @@ def local_addresses():
     """Candidatas reales del equipo; nunca fabrica una dirección doméstica."""
     from servidor_local import lan_ip
     found = []
-    for value in [lan_ip()]+[a[4][0] for a in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET)]:
-        import ipaddress
+    candidates = [lan_ip()]
+    try:
+        candidates.extend(a[4][0] for a in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET))
+    except OSError:
+        # Sin DNS local aún puede existir una ruta Wi-Fi válida.
+        pass
+    for value in candidates:
         try:
             ip = ipaddress.ip_address(value)
             if not ip.is_loopback and not ip.is_unspecified and not ip.is_link_local and value not in found:
@@ -41,6 +47,17 @@ def check_http(port):
     with urllib.request.urlopen(f'http://127.0.0.1:{port}/api/status', timeout=5) as response:
         if json.load(response).get('mode') != 'lan':
             raise ValueError('El servidor no devolvió el modo LAN esperado.')
+
+
+def private_qr(addresses, port, code):
+    if not addresses:
+        return
+    try:
+        from qr_conductor import show_qr
+        show_qr(addresses, port, code)
+    except Exception:
+        # Una instalación sin Tk o sin pantalla conserva la alternativa manual.
+        print('QR no disponible. Usa la direccion y el codigo privado de esta consola.', flush=True)
 
 
 def run(open_browser=webbrowser.open):
@@ -79,6 +96,9 @@ def run(open_browser=webbrowser.open):
             open_browser(f'http://127.0.0.1:{server.server_port}/publico.html')
         except Exception:
             print('No se pudo abrir el navegador. Abre manualmente la direccion TV indicada.', flush=True)
+        if addresses:
+            print('Cierra el QR despues de escanear. Deja abierta esta consola.', flush=True)
+            private_qr(addresses, server.server_port, server.store.code)
         thread.join()
     except KeyboardInterrupt:
         print('\nServidor detenido. La partida guardada se conserva.', flush=True)

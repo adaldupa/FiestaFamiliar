@@ -124,3 +124,32 @@ test('offline: navegación, estilos y sección seleccionada sobreviven recarga s
  await go(page,'concurso');assert.equal(await page.locator('[data-section-panel]:visible').count(),1);assert.deepEqual(await state(page),saved);
  await context.close();
 });
+
+test('QR del conductor: el enlace abre la sesión sin emparejamiento local y se limpia al recargar',async()=>{
+ const lan=await startServer(true);
+ const phone=await browser.newContext({viewport:{width:390,height:844}});
+ try{
+  // Otro host de loopback simula un cliente al que el servidor niega /api/pairing.
+  const base=lan.url.replace('127.0.0.1','127.0.0.2');
+  const code=fs.readFileSync(path.join(lan.dir,'control.key'),'utf8').trim();
+  const link=require('node:child_process').execFileSync('python3',['-c',
+   "from qr_conductor import control_url; import sys; print(control_url('127.0.0.2',int(sys.argv[1]),sys.stdin.read()))",
+   new URL(base).port],{input:code,encoding:'utf8'}).trim();
+  assert.equal((await phone.request.get(base+'/api/pairing')).status(),403);
+  assert.equal((await phone.request.get(base+'/api/session')).status(),401);
+  const page=await phone.newPage(),requests=[];
+  page.on('request',req=>requests.push(req.url()));
+  await page.goto(link);
+  await page.waitForSelector('.section-nav');
+  assert.equal(page.url(),base+'/index.html');
+  await page.reload();
+  await page.waitForSelector('.section-nav');
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem('retos.lan.control')),code);
+  assert.ok(requests.every(url=>!url.includes(code)&&!url.endsWith('/api/pairing')));
+  for(const route of ['/api/status','/api/public','/publico.html']){
+   const response=await phone.request.get(base+route);
+   assert.equal(response.status(),200);
+   assert.ok(!(await response.text()).includes(code));
+  }
+ }finally{await phone.close();lan.process.kill();fs.rmSync(lan.dir,{recursive:true,force:true});}
+});

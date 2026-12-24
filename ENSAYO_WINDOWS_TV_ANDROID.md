@@ -1,10 +1,10 @@
 # Ensayo Windows + HDMI + Android
 
-Preparación del 30 de noviembre de 2026. Base publicada: `integracion/work-codex-20261121`, commit `eaad54f` (integra la recuperación Codex `2b95241`, equivalente al original `561d3fd`). Rama de entrega: `ensayo/windows-tv-android-20261130`. Main no se modifica.
+La rama `ajuste/manos-por-turnos` incluye el arranque con QR y los cambios del ensayo familiar. Conserva la integración de Work y Codex.
 
-## Qué está preparado y qué no
+## Inicio privado del conductor
 
-Esta entrega solo añade inicio asistido, instrucciones y una regla opcional de firewall. No modifica minijuegos, bancos, motores, estilos, ruleta ni sesiones. Conserva las correcciones funcionales y visuales del árbol integrado; ya no se utiliza la antigua base bloqueada ni la computadora VGA.
+Al iniciar, Windows abre la TV en el navegador y muestra el QR en una ventana independiente de Python. El QR se genera en memoria con la biblioteca incluida [qrcodegen 1.8.0 de Project Nayuki](https://pypi.org/project/qrcodegen/1.8.0/) (licencia MIT). La ventana utiliza Tkinter, incluido en la instalación estándar de Python para Windows. Si no está disponible, la consola mantiene el acceso manual.
 
 El servidor es `servidor_local.py`, HTTP + sincronización LAN por consultas periódicas. Usa Python y su biblioteca estándar. **No requiere Node.js, npm, paquetes pip, cuentas, nube ni otro servicio para jugar.** Node/Playwright se usan únicamente para desarrollar y probar.
 
@@ -20,23 +20,24 @@ El servidor escucha en `0.0.0.0:8080`. La TV y Android usan la misma instancia y
 
 ## Descargar: una sola vez
 
-1. Abrir https://github.com/adaldupa/FiestaFamiliar/tree/ensayo/windows-tv-android-20261130.
+1. Abrir https://github.com/adaldupa/FiestaFamiliar/tree/ajuste/manos-por-turnos.
 2. Pulsar **Code → Download ZIP**, extraer TODO en una carpeta permanente, por ejemplo dentro de Documentos. No ejecutar desde la vista comprimida.
 3. Si existía una sesión LAN en otra copia del proyecto, conservar su carpeta original. El inicio asistido utiliza la misma carpeta de datos predeterminada del servidor, `.datos-locales`, junto al proyecto. Para trasladarla, detener el servidor y copiar la carpeta completa a la nueva copia **solo si el destino no tiene datos**, o utilizar exportar/importar desde el conductor. No sobrescribir un destino con otra partida.
 4. Conservar también los respaldos exportados. Una sesión que estaba únicamente en el navegador de otra computadora no se copia al descargar GitHub: hay que exportarla/importarla expresamente.
 
 ## Encendido durante la fiesta
 
-1. Conectar Windows a la TV por HDMI. Pulsar **Windows + P → Extender**. No usar Duplicar: proyectaría también el panel privado o la consola.
+1. Conectar Windows a la TV por HDMI. Pulsar **Windows + P → Extender**. Configura la pantalla de la computadora como principal antes de iniciar. No usar Duplicar: proyectaría también el panel privado o la consola.
 2. Conectar Windows y Android a la misma Wi-Fi doméstica. En Windows, marcar esa red como **Privada** únicamente si es una red de confianza.
 3. Hacer doble clic en **INICIAR_CONCURSO.bat**. No escribir comandos. Comprueba Python y archivos, inicia el servidor y verifica `/api/status` antes de abrir el navegador. Mantener la consola en la computadora, fuera de la TV.
-4. Se abre únicamente la pantalla pública. Mover esa ventana a la TV y pulsar **F11**. Debe mostrar `publico.html`, nunca `index.html`.
-5. La consola muestra las direcciones detectadas para **CONDUCTOR ANDROID**, el código privado y la ubicación de los datos. En Chrome de Android escribir exactamente una de esas direcciones, terminada en `/index.html`, e introducir el código. No usar localhost en Android.
-6. Si aparecen varias direcciones, elegir la de la Wi-Fi compartida, no una VPN. No se puede anticipar la IP de tu red desde aquí. La dirección para TV en la misma computadora es `http://127.0.0.1:8080/publico.html`; el enlace Android se genera al iniciar, con la IP real detectada.
-7. En Android, ir a Inicio y seleccionar la reunión guardada o crear un evento claramente identificado como ENSAYO. Si un evento antiguo conserva fichas anteriores, entre rondas usar **Aplicar correcciones a futuras rondas**. Las rondas ya creadas no se convierten a mitad de ejecución.
-8. Confirmar que nombre de evento, equipos, ronda y marcador coincidan. Pausar/reanudar un cronómetro desde el celular y comprobar el cambio en TV antes de iniciar el concurso.
+4. Deja la consola y la ventana **Acceso privado** en la computadora. Mueve solo la ventana del navegador con `publico.html` a la TV y pulsa **F11**.
+5. Con la cámara del celular del conductor, escanea el QR y abre el enlace en el navegador. Se carga el panel con la sesión del servidor sin escribir la IP ni la clave. Si Windows detectó varias redes, selecciona en la ventana del QR la dirección de la Wi-Fi compartida y vuelve a escanear.
+6. Pulsa **Cerrar QR y seguir jugando**. La consola debe permanecer abierta. Puedes minimizar la ventana del QR si necesitas volver a escanearlo. Quien tenga el QR podrá acceder al panel desde la red mientras siga vigente la clave. No lo fotografíes ni lo compartas.
+7. Si falla la cámara o no aparece el QR, abre la dirección **CONDUCTOR ANDROID** de la consola en el celular y escribe el **CÓDIGO PRIVADO** de esa misma consola. No uses localhost en el celular.
+8. En Android, ir a Inicio y seleccionar la reunión guardada o crear un evento claramente identificado como ENSAYO. Si un evento antiguo conserva fichas anteriores, entre rondas usar **Aplicar correcciones a futuras rondas**. Las rondas ya creadas no se convierten a mitad de ejecución.
+9. Confirmar que nombre de evento, equipos, ronda y marcador coincidan. Pausar/reanudar un cronómetro desde el celular y comprobar el cambio en TV antes de iniciar el concurso.
 
-El archivo antiguo `INICIAR_WIFI.bat` redirige al nuevo lanzador para no mantener dos procedimientos distintos. No se ha añadido un generador QR ni se envían direcciones o códigos a servicios externos; el enlace se muestra en la consola.
+El archivo antiguo `INICIAR_WIFI.bat` redirige al nuevo lanzador para no mantener dos procedimientos distintos. El generador funciona sin Internet. El código viaja en el fragmento del enlace y el panel lo quita de la barra de direcciones. La pestaña mantiene el acceso al recargar.
 
 ## Si Android no conecta
 
